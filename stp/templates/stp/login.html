@@ -1,0 +1,37 @@
+{% extends "stp/base.html" %}{% load i18n %}
+{% block title %}{% trans "Sign in" %} · {{ site.title }}{% endblock %}
+{% block bodyclass %}auth-page{% endblock %}
+{% block header %}{% endblock %}
+{% block body %}
+<div class="auth">
+  <aside class="auth-art">
+    <div class="auth-art-in">
+      <div class="auth-logo">{% if site.logo %}<img src="{{ site.logo.url }}" alt="">{% else %}<span class="mark">{{ site.title|slice:":1" }}</span>{% endif %}</div>
+      <h2>{{ site.title }}</h2>
+      {% if site.tagline %}<p class="lead">{{ site.tagline }}</p>{% endif %}
+      <ul class="points">
+        <li>{% trans "One permanent link for every class" %}</li>
+        <li>{% trans "Sessions, attendance and quota counted automatically" %}</li>
+        <li>{% trans "Recordings and reports in one place" %}</li>
+      </ul>
+    </div>
+  </aside>
+  <section class="auth-form">
+    <div class="auth-card">
+      <h1>{% trans "Sign in" %}</h1>
+      <p class="muted">{% trans "Welcome back. Enter your details to continue." %}</p>
+      {% if messages %}<ul class="msgs">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if form.non_field_errors %}<p class="err box">{% trans "Wrong username or password." %}</p>{% endif %}
+        <div class="field"><label for="id_username">{% trans "Username" %}</label><input type="text" name="username" id="id_username" autofocus autocomplete="username" required></div>
+        <div class="field"><label for="id_password">{% trans "Password" %}</label>
+          <div class="pw"><input type="password" name="password" id="id_password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-toggle-password="#id_password" aria-label="{% trans 'Show password' %}">👁</button></div>
+        </div>
+        <button class="block" type="submit">{% trans "Sign in" %}</button>
+      </form>
+      <p class="help mt">{% trans "Instructors: open your class link, or" %} <a href="{% url 'instructor_portal' %}">{% trans "use your access code here" %}</a>.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

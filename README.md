@@ -1,0 +1,88 @@
+# STP-Online-Class-BBB
+
+A small, private platform for **one-on-one online classes** on top of [BigBlueButton](https://bigbluebutton.org/).
+It talks to BBB only through the public API (URL + shared secret) and has its own PostgreSQL database.
+Built for a language institute; English and Persian (RTL, optional Jalali calendar) UI, no external CDN assets.
+
+## Roles
+
+| Role | Account? | What they do |
+|---|---|---|
+| **Admin** | yes | BBB URL/secret, branding, users, access window, retention, audit log, everything a coordinator can do |
+| **Coordinator** | yes | Instructors, class rooms, recordings (publish/unpublish/delete), reports |
+| **Instructor** | no | Personal random access code (`XXXX-XXXX-XXXX-XXXX`). Opening a class link and entering the code joins as **moderator**. Code also opens the instructor portal listing their classes. |
+| **Student** | no | Opens the class's static link and joins as **viewer** |
+
+## How a class works
+
+* One room per student, with: enabled flag, student name/mobile, description, number of sessions, start date, weekday(s), time, duration (default 60), frequency (daily/weekly/monthly, repeat every N), recording (default on).
+* The link opens **10 minutes before start** and closes **10 minutes after the scheduled end** (Admin-only setting). The meeting is created on the first join and the page shows a countdown while closed.
+* A "time up" notice is posted in the room chat when class time ends (before the grace period expires); BBB's own `duration` is set so the meeting is closed by BBB too. The scheduler also force-ends overdue meetings.
+* **Session counting:** a session is *held* when the instructor and student were together for at least `min_held_minutes` (default 10). No-shows and too-short sessions do not use the quota. Coordinators can skip a slot, add extra/make-up sessions and apply ± corrections (each logged).
+* When the quota is used up the room refuses new sessions until a coordinator raises the number of sessions.
+* **Recordings** are listed only in the panel (Admin/Coordinator). *Publishing* a recording creates a public share link `/r/<token>` (expires after N days, default 30). Recordings are deleted from BBB after N days (default 60); finished rooms can be removed automatically too. Session history and report numbers survive deletion.
+* **Reports** (Admin/Coordinator, CSV + XLSX export): per-instructor summary (rooms, held, used, remaining, hours), room progress, renewals due, attendance, weekly timetable, recordings.
+
+## Install (Docker Compose)
+
+```bash
+git clone <your repo> STP-Online-Class-BBB && cd STP-Online-Class-BBB
+cp .env.example .env
+# edit .env: DJANGO_SECRET_KEY, POSTGRES_PASSWORD, PUBLIC_URL, ALLOWED_HOSTS
+docker compose up -d --build
+docker compose logs web | grep -i password   # only if you left ADMIN_PASSWORD empty
+```
+
+Services: `db` (Postgres 16), `web` (gunicorn; runs migrations and creates the first admin), `scheduler` (poller: attendance, time-up notice, forced end, missed slots, recording sync, retention).
+The web port is bound to `127.0.0.1:8000` by default - put your TLS reverse proxy in front.
+
+Then sign in at `PUBLIC_URL/login/` → **Settings**: enter the BBB URL and secret (`bbb-conf --secret` on the BBB server) and press **Test connection**.
+
+### Reverse proxy (HAProxy example)
+
+```
+frontend https_in
+    bind :443 ssl crt /etc/haproxy/certs/class.pem
+    acl is_class hdr(host) -i class.example.com
+    use_backend stp if is_class
+backend stp
+    server web 127.0.0.1:8000 check
+    http-request set-header X-Forwarded-Proto https
+```
+
+Use an `https://` `PUBLIC_URL` so secure cookies and HSTS-style settings are enabled.
+
+### Important: BBB must reach the panel
+
+The end-of-meeting callback (`/hooks/ended/<token>/`) is called **by the BBB server** at `PUBLIC_URL`. If BBB cannot reach it, nothing breaks: the scheduler polls every 30 s and finalises sessions anyway.
+
+## Security notes
+
+* No secrets in the repo; `.env` is git-ignored. The BBB secret is stored **encrypted** (Fernet) - set `FIELD_ENCRYPTION_KEY`, otherwise the key derives from `DJANGO_SECRET_KEY` (rotating it then requires re-entering the secret).
+* Instructor codes are stored as HMAC hashes and shown once. Wrong codes are throttled (5 failures / 15 min / IP).
+* **Recording privacy is panel-level.** BBB playback URLs are unguessable but not access-controlled by BBB; anyone who has a playback URL can watch it. "Unpublished" means the panel never shows or shares it.
+* Student links are static and can be forwarded; `maxParticipants` (default 3) limits damage.
+
+## Things to verify on your BBB (3.0.x) after first deploy
+
+1. The "time-up" chat message (`sendChatMessage`) - best effort; failure is logged and ignored.
+2. Who becomes presenter: the API can't set it, so the instructor (moderator) may need to take presenter. Test a real class.
+3. What BBB does when the same user ID joins twice (instructor re-joining from a second device).
+4. Recording appears in the panel a few minutes after the class ends (BBB processing time).
+
+## Development
+
+```bash
+python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+export DJANGO_DEBUG=1            # SQLite is used when POSTGRES_HOST is unset
+python manage.py migrate && python manage.py createcachetable && python manage.py bootstrap_admin
+python scripts/compile_messages.py
+python manage.py runserver &  python manage.py run_scheduler
+python manage.py test stp
+```
+
+Translations: `python scripts/extract_messages.py fa` merges new strings into `stp/locale/fa/LC_MESSAGES/django.po`; edit it, then `python scripts/compile_messages.py` (no GNU gettext needed). The Docker build compiles automatically.
+
+## License
+
+MIT - see `LICENSE`. Change it before publishing if you prefer another license.

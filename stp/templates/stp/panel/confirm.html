@@ -1,0 +1,16 @@
+{% extends "stp/panel/base.html" %}{% load i18n %}
+{% block title %}{{ title }} · {{ site.title }}{% endblock %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card">{% csrf_token %}
+  <p>{{ message }}</p>
+  {% if blocked %}<p class="err">{% trans "This cannot be done while rooms still belong to this instructor." %}</p>{% endif %}
+  {% if recordings %}
+    <p class="help">{% blocktrans trimmed with n=recordings %}This room has {{ n }} recording(s).{% endblocktrans %}</p>
+    <label><input type="radio" name="with_recordings" value="1" checked> {% trans "Delete the recordings too" %}</label><br>
+    <label><input type="radio" name="with_recordings" value="0"> {% trans "Keep the recordings (they stay listed under Recordings)" %}</label>
+  {% endif %}
+  <div class="row mt"><button class="danger" type="submit" {% if blocked %}disabled{% endif %}>{% trans "Delete" %}</button><a class="btn ghost" href="{% url back %}">{% trans "Cancel" %}</a></div>
+</form>
+{% endblock %}

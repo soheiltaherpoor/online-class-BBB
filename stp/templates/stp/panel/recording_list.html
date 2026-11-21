@@ -1,0 +1,32 @@
+{% extends "stp/panel/base.html" %}{% load i18n stp_tags %}
+{% block title %}{% trans "Recordings" %} · {{ site.title }}{% endblock %}
+{% block content %}
+<h1>{% trans "Recordings" %}</h1>
+<p class="help">{% trans "Only administrators and coordinators can see recordings here. A recording becomes reachable by others only after you switch on its public link." %}</p>
+<form class="filters" method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search student or instructor' %}">
+  <select name="instructor"><option value="">{% trans "All instructors" %}</option>{% for i in instructors %}<option value="{{ i.pk }}" {% if sel_instructor == i.pk|stringformat:"s" %}selected{% endif %}>{{ i.name }}</option>{% endfor %}</select>
+  <select name="shared"><option value="">{% trans "Any visibility" %}</option><option value="0" {% if sel_shared == "0" %}selected{% endif %}>{% trans "Private" %}</option><option value="1" {% if sel_shared == "1" %}selected{% endif %}>{% trans "Public link on" %}</option></select>
+  <button type="submit">{% trans "Filter" %}</button>
+</form>
+<div class="card tw"><table>
+  <tr><th>{% trans "Recorded" %}</th><th>{% trans "Class" %}</th><th>{% trans "Instructor" %}</th><th>{% trans "Minutes" %}</th><th>{% trans "Size (MB)" %}</th><th>{% trans "Visibility" %}</th><th></th></tr>
+  {% for rec in page %}
+  <tr>
+    <td>{% dt rec.started_at %}</td><td>{{ rec.room_name }}</td><td>{{ rec.instructor_name }}</td><td>{% num rec.duration_minutes %}</td><td>{{ rec.size_bytes|mb }}</td>
+    <td>{% if rec.share_url %}<span class="badge ok">{% trans "Public link on" %}</span>
+        <div class="linkbox"><input type="text" readonly id="s{{ rec.pk }}" value="{{ rec.share_url }}"><button class="sm ghost" type="button" data-copy="#s{{ rec.pk }}">{% trans "Copy" %}</button></div>
+        {% if rec.share_expires_at %}<div class="help">{% trans "Expires" %}: {% dt rec.share_expires_at %}</div>{% endif %}
+        {% elif rec.published %}<span class="badge bad">{% trans "Link expired" %}</span>
+        {% else %}<span class="badge">{% trans "Private" %}</span>{% endif %}</td>
+    <td class="row">
+      <form method="post" action="{% url 'recording_action' rec.pk 'open' %}" target="_blank">{% csrf_token %}<button class="sm" type="submit">{% trans "Open" %}</button></form>
+      <form method="post" action="{% url 'recording_action' rec.pk 'publish' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sm ghost" type="submit">{% if rec.share_url %}{% trans "Renew link" %}{% else %}{% trans "Turn public link on" %}{% endif %}</button></form>
+      {% if rec.published %}<form method="post" action="{% url 'recording_action' rec.pk 'unpublish' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sm ghost" type="submit">{% trans "Turn off" %}</button></form>{% endif %}
+      <form method="post" action="{% url 'recording_action' rec.pk 'delete' %}" data-confirm="{% trans 'Delete this recording permanently?' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sm danger" type="submit">{% trans "Delete" %}</button></form>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="muted">{% trans "No recordings yet. They appear here once BBB has processed them." %}</td></tr>{% endfor %}
+</table></div>
+{% if page.paginator.num_pages > 1 %}<div class="pager">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">‹</a>{% endif %}<span>{% num page.number %} / {% num page.paginator.num_pages %}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">›</a>{% endif %}</div>{% endif %}
+{% endblock %}

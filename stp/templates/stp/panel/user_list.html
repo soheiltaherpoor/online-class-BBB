@@ -1,0 +1,11 @@
+{% extends "stp/panel/base.html" %}{% load i18n stp_tags %}
+{% block title %}{% trans "Users" %} · {{ site.title }}{% endblock %}
+{% block content %}
+<div class="row"><h1>{% trans "Users" %}</h1><span class="spacer"></span><a class="btn" href="{% url 'user_new' %}">+ {% trans "New user" %}</a></div>
+<div class="card tw"><table>
+  <tr><th>{% trans "Username" %}</th><th>{% trans "Name" %}</th><th>{% trans "Role" %}</th><th>{% trans "Last sign-in" %}</th><th>{% trans "Status" %}</th><th></th></tr>
+  {% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td>{{ u.get_role_display }}</td><td>{% dt u.last_login %}</td>
+    <td><span class="badge {% if u.is_active %}ok{% else %}bad{% endif %}">{% if u.is_active %}{% trans "Active" %}{% else %}{% trans "Disabled" %}{% endif %}</span></td>
+    <td><a class="btn sm ghost" href="{% url 'user_edit' u.pk %}">{% trans "Edit" %}</a></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

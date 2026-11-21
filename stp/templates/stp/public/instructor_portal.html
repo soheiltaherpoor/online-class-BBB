@@ -1,0 +1,21 @@
+{% extends "stp/base.html" %}{% load i18n stp_tags %}
+{% block title %}{% trans "My classes" %} · {{ site.title }}{% endblock %}
+{% block nav %}<span class="spacer"></span><form method="post" action="{% url 'instructor_logout' %}">{% csrf_token %}<button class="ghost sm" type="submit">{% trans "Sign out" %}</button></form>{% endblock %}
+{% block content %}
+<h1>{% trans "My classes" %} — {{ instructor.name }}</h1>
+<div class="card tw">
+{% if rows %}
+<table>
+  <tr><th>{% trans "Student" %}</th><th>{% trans "Next class" %}</th><th>{% trans "Sessions left" %}</th><th></th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.room.student_name }}{% if r.room.description %}<div class="help">{{ r.room.description|truncatechars:90 }}</div>{% endif %}</td>
+    <td>{% if r.next %}{% dt r.next %}{% else %}—{% endif %}</td>
+    <td>{% num r.room.remaining %}</td>
+    <td><a class="btn sm" href="{{ r.room.link_path }}">{% trans "Open class page" %}</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">{% trans "No active classes." %}</p>{% endif %}
+</div>
+{% endblock %}

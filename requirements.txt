@@ -1,0 +1,12 @@
+Django>=5.2,<5.3
+psycopg[binary]>=3.2
+gunicorn>=22.0
+whitenoise>=6.7
+python-dateutil>=2.9
+cryptography>=43.0
+requests>=2.32
+defusedxml>=0.7
+openpyxl>=3.1
+jdatetime>=5.0
+Pillow>=10.4
+polib>=1.2

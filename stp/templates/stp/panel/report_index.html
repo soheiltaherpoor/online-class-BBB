@@ -1,0 +1,8 @@
+{% extends "stp/panel/base.html" %}{% load i18n %}
+{% block title %}{% trans "Reports" %} · {{ site.title }}{% endblock %}
+{% block content %}
+<h1>{% trans "Reports" %}</h1>
+<div class="grid g2">
+{% for key, label in reports %}<a class="card" href="{% url 'report' key %}"><h2>{{ label }}</h2><span class="muted">{% trans "Open" %} →</span></a>{% endfor %}
+</div>
+{% endblock %}

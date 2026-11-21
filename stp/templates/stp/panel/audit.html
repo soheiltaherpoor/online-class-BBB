@@ -1,0 +1,11 @@
+{% extends "stp/panel/base.html" %}{% load i18n stp_tags %}
+{% block title %}{% trans "Audit log" %} · {{ site.title }}{% endblock %}
+{% block content %}
+<h1>{% trans "Audit log" %}</h1>
+<form class="filters" method="get"><input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search' %}"><button class="ghost" type="submit">{% trans "Search" %}</button></form>
+<div class="card tw"><table>
+  <tr><th>{% trans "When" %}</th><th>{% trans "User" %}</th><th>{% trans "Action" %}</th><th>{% trans "Target" %}</th><th>{% trans "Detail" %}</th></tr>
+  {% for a in page %}<tr><td>{% dt a.created_at %}</td><td>{{ a.username }}</td><td class="ltr">{{ a.action }}</td><td>{{ a.target }}</td><td>{{ a.detail }}</td></tr>{% empty %}<tr><td colspan="5" class="muted">—</td></tr>{% endfor %}
+</table></div>
+{% if page.paginator.num_pages > 1 %}<div class="pager">{% if page.has_previous %}<a href="?q={{ q }}&page={{ page.previous_page_number }}">‹</a>{% endif %}<span>{% num page.number %} / {% num page.paginator.num_pages %}</span>{% if page.has_next %}<a href="?q={{ q }}&page={{ page.next_page_number }}">›</a>{% endif %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "stp/panel/base.html" %}{% load i18n stp_tags %}
+{% block title %}{% trans "Dashboard" %} · {{ site.title }}{% endblock %}
+{% block content %}
+{% if not site.bbb_configured %}<ul class="msgs"><li class="error">{% trans "The BBB server is not configured. Nobody can join classes until an administrator sets it up in Settings." %}</li></ul>{% endif %}
+<div class="grid g4">
+  <div class="card stat"><b>{% num counts.rooms %}</b><span>{% trans "Active classes" %}</span></div>
+  <div class="card stat"><b>{% num counts.instructors %}</b><span>{% trans "Active instructors" %}</span></div>
+  <div class="card stat"><b>{% num counts.exhausted %}</b><span>{% trans "Sessions used up" %}</span></div>
+  <div class="card stat"><b>{% num counts.recordings %}</b><span>{% trans "Recordings" %}</span></div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>{% trans "Running now" %}</h2>
+    {% for s in running %}
+      <div class="row"><span class="badge run">●</span> <a href="{% url 'room_detail' s.room_id %}">{{ s.student_name }}</a> <span class="muted">· {{ s.instructor_name }}</span></div>
+    {% empty %}<p class="muted">{% trans "No class is running." %}</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h2>{% trans "Running low on sessions" %}</h2>
+    {% for r in low_rooms %}
+      <div class="row"><a href="{% url 'room_detail' r.pk %}">{{ r.student_name }}</a> <span class="muted">· {{ r.instructor.name }}</span> <span class="badge {% if r.remaining <= 0 %}bad{% endif %}">{% num r.remaining %}</span></div>
+    {% empty %}<p class="muted">—</p>{% endfor %}
+  </div>
+</div>
+<div class="card tw">
+  <h2>{% trans "Today's classes" %}</h2>
+  {% if today %}
+  <table>
+    <tr><th>{% trans "Time" %}</th><th>{% trans "Student" %}</th><th>{% trans "Instructor" %}</th><th>{% trans "Status" %}</th><th></th></tr>
+    {% for t in today %}
+    <tr><td>{% time_ t.start %}</td><td><a href="{% url 'room_detail' t.room.pk %}">{{ t.room.student_name }}</a></td><td>{{ t.room.instructor.name }}</td><td><span class="badge {{ t.tone }}">{{ t.label }}</span></td>
+      <td>{% if not t.session or t.session.status == "scheduled" %}<form method="post" action="{% url 'room_action' t.room.pk %}" data-confirm="{% trans 'Start this class now? The class link opens for the student and the instructor, and you will join the room as a moderator.' %}">{% csrf_token %}<input type="hidden" name="action" value="start_now"><button class="success sm" type="submit">▶ {% trans "Start now" %}</button></form>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">{% trans "No classes scheduled today." %}</p>{% endif %}
+</div>
+{% endblock %}

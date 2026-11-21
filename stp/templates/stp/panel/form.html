@@ -1,0 +1,17 @@
+{% extends "stp/panel/base.html" %}{% load i18n %}
+{% block title %}{{ title }} · {{ site.title }}{% endblock %}
+{% block mainclass %}{% if not wide %}narrow{% endif %}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for f in form %}
+  <div class="field">
+    {% if f.field.widget.input_type == "checkbox" %}<label>{{ f }} {{ f.label }}</label>{% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}
+    {% if f.help_text %}<div class="help">{{ f.help_text }}</div>{% endif %}
+    {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="row"><button type="submit">{% trans "Save" %}</button><a class="btn ghost" href="{% url back %}">{% trans "Cancel" %}</a></div>
+</form>
+{% endblock %}

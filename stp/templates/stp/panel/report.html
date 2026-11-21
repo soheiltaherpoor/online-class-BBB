@@ -1,0 +1,18 @@
+{% extends "stp/panel/base.html" %}{% load i18n %}
+{% block title %}{{ title }} · {{ site.title }}{% endblock %}
+{% block content %}
+<div class="row"><h1>{{ title }}</h1><span class="spacer"></span>
+  <a class="btn ghost sm" href="?{{ query }}{% if query %}&{% endif %}export=csv">CSV</a>
+  <a class="btn ghost sm" href="?{{ query }}{% if query %}&{% endif %}export=xlsx">Excel</a>
+</div>
+<form class="filters" method="get">
+  {% if uses_dates %}<div class="field"><label for="{{ form.date_from.id_for_label }}">{{ form.date_from.label }}</label>{{ form.date_from }}</div><div class="field"><label for="{{ form.date_to.id_for_label }}">{{ form.date_to.label }}</label>{{ form.date_to }}</div>{% endif %}
+  <div class="field"><label for="{{ form.instructor.id_for_label }}">{{ form.instructor.label }}</label>{{ form.instructor }}</div>
+  <div class="field"><label>&nbsp;</label><button type="submit">{% trans "Apply" %}</button></div>
+</form>
+<div class="card tw"><table>
+  <tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr>
+  {% for row in rows %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ headers|length }}" class="muted">{% trans "Nothing to show." %}</td></tr>{% endfor %}
+</table></div>
+{% if note %}<p class="help">{{ note }}</p>{% endif %}
+{% endblock %}

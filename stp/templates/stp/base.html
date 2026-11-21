@@ -1,0 +1,35 @@
+{% load i18n static %}<!doctype html>
+<html lang="{{ site.language }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ site.title }}{% endblock %}</title>
+{% if site.logo %}<link rel="icon" href="{{ site.logo.url }}">
+<link rel="apple-touch-icon" href="{{ site.logo.url }}">
+{% else %}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='{{ site.primary_color|urlencode:"" }}'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'%3E{{ site.title|slice:":1"|urlencode:"" }}%3C/text%3E%3C/svg%3E">
+{% endif %}
+<link rel="stylesheet" href="{% static 'stp/style.css' %}">
+<style>:root{--primary:{{ site.primary_color }}}</style>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% block header %}
+<header class="top"><div class="in">
+  <a class="brand" href="/">{% if site.logo %}<img src="{{ site.logo.url }}" alt="">{% endif %}<span>{{ site.title }}</span></a>
+  {% block nav %}{% endblock %}
+</div></header>
+{% endblock %}
+{% block body %}
+<main class="{% block mainclass %}{% endblock %}">
+{% if messages %}<ul class="msgs">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% if site.tagline %}<p class="foot">{{ site.tagline }}</p>{% endif %}
+{% endblock %}
+<div id="stp-i18n" hidden
+  data-today="{% trans 'Today' %}" data-clear="{% trans 'Clear' %}" data-close="{% trans 'Close' %}" data-ok="{% trans 'OK' %}"
+  data-hour="{% trans 'Hour' %}" data-minute="{% trans 'Minute' %}" data-prev="{% trans 'Previous month' %}" data-next="{% trans 'Next month' %}"
+  data-pick-date="{% trans 'Select a date' %}" data-pick-time="{% trans 'Select a time' %}" data-fill="{% trans 'Please choose a value.' %}"
+  data-show-pw="{% trans 'Show password' %}" data-hide-pw="{% trans 'Hide password' %}"></div>
+<script src="{% static 'stp/app.js' %}"></script>
+</body>
+</html>

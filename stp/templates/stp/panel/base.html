@@ -1,0 +1,18 @@
+{% extends "stp/base.html" %}{% load i18n %}
+{% block nav %}
+<nav class="nav">
+  <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}on{% endif %}">{% trans "Dashboard" %}</a>
+  <a href="{% url 'room_list' %}" class="{% if 'room' in request.resolver_match.url_name %}on{% endif %}">{% trans "Classes" %}</a>
+  <a href="{% url 'instructor_list' %}" class="{% if 'instructor' in request.resolver_match.url_name %}on{% endif %}">{% trans "Instructors" %}</a>
+  <a href="{% url 'recording_list' %}" class="{% if 'recording' in request.resolver_match.url_name %}on{% endif %}">{% trans "Recordings" %}</a>
+  <a href="{% url 'report_index' %}" class="{% if 'report' in request.resolver_match.url_name %}on{% endif %}">{% trans "Reports" %}</a>
+  {% if is_admin_role %}
+  <a href="{% url 'user_list' %}" class="{% if 'user' in request.resolver_match.url_name %}on{% endif %}">{% trans "Users" %}</a>
+  <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}on{% endif %}">{% trans "Settings" %}</a>
+  <a href="{% url 'audit' %}" class="{% if request.resolver_match.url_name == 'audit' %}on{% endif %}">{% trans "Audit log" %}</a>
+  {% endif %}
+</nav>
+<span class="spacer"></span>
+<span class="muted">{{ request.user.display_name }}</span>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="ghost sm" type="submit">{% trans "Sign out" %}</button></form>
+{% endblock %}

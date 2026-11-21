@@ -1,0 +1,1436 @@
+#
+msgid ""
+msgstr ""
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: stp/forms.py
+msgid "Enter a valid date, for example %(hint)s."
+msgstr "تاریخ معتبر وارد کنید، مثلاً %(hint)s."
+
+#: stp/forms.py
+msgid "Start date"
+msgstr "تاریخ شروع"
+
+#: stp/forms.py
+msgid "Days of the week"
+msgstr "روزهای هفته"
+
+#: stp/forms.py
+msgid "Used for weekly classes."
+msgstr "برای کلاس‌های هفتگی استفاده می‌شود."
+
+#: stp/forms.py
+msgid "Duration must be between 10 and 480 minutes."
+msgstr "مدت کلاس باید بین ۱۰ تا ۴۸۰ دقیقه باشد."
+
+#: stp/forms.py
+msgid "Sessions to add to the used count"
+msgstr "جلسات اضافه‌شده به تعداد مصرف‌شده"
+
+#: stp/forms.py
+msgid "Use a negative number to give sessions back."
+msgstr "برای بازگرداندن جلسه عدد منفی وارد کنید."
+
+#: stp/forms.py
+msgid "Reason"
+msgstr "دلیل"
+
+#: stp/forms.py
+msgid "Enter a non-zero number."
+msgstr "یک عدد غیر صفر وارد کنید."
+
+#: stp/forms.py
+msgid "Date"
+msgstr "تاریخ"
+
+#: stp/forms.py
+msgid "Time"
+msgstr "ساعت"
+
+#: stp/forms.py
+msgid "BBB shared secret"
+msgstr "رمز مشترک BBB"
+
+#: stp/forms.py
+msgid "Leave empty to keep the current secret. Shown nowhere after saving."
+msgstr ""
+"برای حفظ رمز فعلی خالی بگذارید. پس از ذخیره هیچ‌جا نمایش داده نمی‌شود."
+
+#: stp/forms.py
+msgid "Remove the current logo"
+msgstr "حذف لوگوی فعلی"
+
+#: stp/forms.py
+msgid "Unknown time zone. Use a name like Asia/Tehran."
+msgstr "منطقه زمانی نامعتبر است. از نامی مانند Asia/Tehran استفاده کنید."
+
+#: stp/forms.py
+msgid "The logo must be smaller than 1 MB."
+msgstr "حجم لوگو باید کمتر از ۱ مگابایت باشد."
+
+#: stp/forms.py
+msgid "Password"
+msgstr "گذرواژه"
+
+#: stp/forms.py
+msgid "New password"
+msgstr "گذرواژه جدید"
+
+#: stp/forms.py
+msgid "Leave empty to keep the current password."
+msgstr "برای حفظ گذرواژه فعلی خالی بگذارید."
+
+#: stp/forms.py
+msgid "From"
+msgstr "از"
+
+#: stp/forms.py
+msgid "To"
+msgstr "تا"
+
+#: stp/forms.py
+msgid "Instructor"
+msgstr "مدرس"
+
+#: stp/models.py
+msgid "Saturday"
+msgstr "شنبه"
+
+#: stp/models.py
+msgid "Sunday"
+msgstr "یکشنبه"
+
+#: stp/models.py
+msgid "Monday"
+msgstr "دوشنبه"
+
+#: stp/models.py
+msgid "Tuesday"
+msgstr "سه‌شنبه"
+
+#: stp/models.py
+msgid "Wednesday"
+msgstr "چهارشنبه"
+
+#: stp/models.py
+msgid "Thursday"
+msgstr "پنجشنبه"
+
+#: stp/models.py
+msgid "Friday"
+msgstr "جمعه"
+
+#: stp/models.py
+msgid "Use a color like #1f6feb."
+msgstr "از رنگی مانند ‎#1f6feb‎ استفاده کنید."
+
+#: stp/models.py
+msgid "Administrator"
+msgstr "مدیر سیستم"
+
+#: stp/models.py
+msgid "Coordinator"
+msgstr "هماهنگ‌کننده"
+
+#: stp/models.py
+msgid "Role"
+msgstr "نقش"
+
+#: stp/models.py
+msgid "Gregorian"
+msgstr "میلادی"
+
+#: stp/models.py
+msgid "Jalali (Persian)"
+msgstr "شمسی (جلالی)"
+
+#: stp/models.py
+msgid "Platform title"
+msgstr "عنوان سامانه"
+
+#: stp/models.py
+msgid "Tagline"
+msgstr "شعار"
+
+#: stp/models.py
+msgid "Logo"
+msgstr "لوگو"
+
+#: stp/models.py
+msgid "Primary color"
+msgstr "رنگ اصلی"
+
+#: stp/models.py
+msgid "Language"
+msgstr "زبان"
+
+#: stp/models.py
+msgid "Calendar"
+msgstr "تقویم"
+
+#: stp/models.py
+msgid "Time zone"
+msgstr "منطقه زمانی"
+
+#: stp/models.py
+msgid "Public URL of this panel"
+msgstr "نشانی عمومی این پنل"
+
+#: stp/models.py
+msgid ""
+"Used for class links and for the callback BBB sends when a meeting ends."
+msgstr ""
+"برای ساخت پیوند کلاس‌ها و بازخوانی (callback) که BBB پس از پایان جلسه ارسال "
+"می‌کند استفاده می‌شود."
+
+#: stp/models.py
+msgid "BBB server URL"
+msgstr "نشانی سرور BBB"
+
+#: stp/models.py
+msgid "Example: https://bbb.example.com/bigbluebutton/"
+msgstr "مثال: https://bbb.example.com/bigbluebutton/"
+
+#: stp/models.py
+msgid "Checksum algorithm"
+msgstr "الگوریتم checksum"
+
+#: stp/models.py
+msgid "API timeout (seconds)"
+msgstr "مهلت پاسخ API (ثانیه)"
+
+#: stp/models.py
+msgid "Open access minutes before start"
+msgstr "دقیقه‌های باز بودن دسترسی پیش از شروع"
+
+#: stp/models.py
+msgid "Keep access minutes after end"
+msgstr "دقیقه‌های باز ماندن دسترسی پس از پایان"
+
+#: stp/models.py
+msgid "Send a time-up notice in the room when class time ends"
+msgstr "ارسال اعلان «پایان وقت» در اتاق هنگام پایان زمان کلاس"
+
+#: stp/models.py
+msgid "Minimum minutes for a session to count as held"
+msgstr "حداقل دقیقه‌های لازم برای محسوب شدن یک جلسه به‌عنوان برگزارشده"
+
+#: stp/models.py
+msgid "Default class duration (minutes)"
+msgstr "مدت پیش‌فرض کلاس (دقیقه)"
+
+#: stp/models.py
+msgid "Default number of sessions"
+msgstr "تعداد پیش‌فرض جلسات"
+
+#: stp/models.py
+msgid "Record classes by default"
+msgstr "ضبط کلاس‌ها به‌صورت پیش‌فرض"
+
+#: stp/models.py
+msgid "Mute users when they join"
+msgstr "بی‌صدا کردن کاربران هنگام ورود"
+
+#: stp/models.py
+msgid "Maximum participants per class"
+msgstr "حداکثر شرکت‌کننده در هر کلاس"
+
+#: stp/models.py
+msgid ""
+"Instructor + student + one spare seat for a coordinator. 0 means unlimited."
+msgstr "مدرس + دانشجو + یک صندلی اضافه برای هماهنگ‌کننده. ۰ یعنی نامحدود."
+
+#: stp/models.py
+msgid "Welcome message"
+msgstr "پیام خوش‌آمدگویی"
+
+#: stp/models.py
+msgid "Default presentation URL"
+msgstr "نشانی ارائه پیش‌فرض"
+
+#: stp/models.py
+msgid "A PDF/office file BBB can download, shown in every new class."
+msgstr "فایل PDF یا آفیس که BBB دانلود می‌کند و در هر کلاس جدید نمایش می‌دهد."
+
+#: stp/models.py
+msgid "Delete recordings automatically"
+msgstr "حذف خودکار ضبط‌ها"
+
+#: stp/models.py
+msgid "Keep recordings for (days)"
+msgstr "نگهداری ضبط‌ها (روز)"
+
+#: stp/models.py
+msgid "Delete finished rooms automatically"
+msgstr "حذف خودکار اتاق‌های پایان‌یافته"
+
+#: stp/models.py
+msgid "Delete finished rooms after (days)"
+msgstr "حذف اتاق‌های پایان‌یافته پس از (روز)"
+
+#: stp/models.py
+msgid "Public recording links expire after (days)"
+msgstr "انقضای پیوندهای عمومی ضبط پس از (روز)"
+
+#: stp/models.py
+msgid "0 means never."
+msgstr "۰ یعنی بدون انقضا."
+
+#: stp/models.py
+msgid "Flag rooms with this many sessions left or fewer"
+msgstr "نمایش هشدار برای اتاق‌هایی که این تعداد جلسه یا کمتر باقی دارند"
+
+#: stp/models.py
+msgid "Site settings"
+msgstr "تنظیمات سامانه"
+
+#: stp/models.py
+msgid "Name"
+msgstr "نام"
+
+#: stp/models.py
+msgid "Mobile number"
+msgstr "شماره موبایل"
+
+#: stp/models.py
+msgid "Notes"
+msgstr "یادداشت‌ها"
+
+#: stp/models.py
+msgid "Active"
+msgstr "فعال"
+
+#: stp/models.py
+msgid "Daily"
+msgstr "روزانه"
+
+#: stp/models.py
+msgid "Weekly"
+msgstr "هفتگی"
+
+#: stp/models.py
+msgid "Monthly"
+msgstr "ماهانه"
+
+#: stp/models.py
+msgid "Student full name"
+msgstr "نام کامل دانشجو"
+
+#: stp/models.py
+msgid "Student mobile number"
+msgstr "شماره موبایل دانشجو"
+
+#: stp/models.py
+msgid "Description"
+msgstr "توضیحات"
+
+#: stp/models.py
+msgid "Class enabled"
+msgstr "کلاس فعال است"
+
+#: stp/models.py
+msgid "Number of sessions"
+msgstr "تعداد جلسات"
+
+#: stp/models.py
+msgid "Start time"
+msgstr "ساعت شروع"
+
+#: stp/models.py
+msgid "Frequency"
+msgstr "تناوب"
+
+#: stp/models.py
+msgid "Repeat every"
+msgstr "تکرار هر"
+
+#: stp/models.py
+msgid "1 = every week/day/month, 2 = every other one, ..."
+msgstr "۱ = هر هفته/روز/ماه، ۲ = یک در میان، ..."
+
+#: stp/models.py
+msgid "Class duration (minutes)"
+msgstr "مدت کلاس (دقیقه)"
+
+#: stp/models.py
+msgid "Record this class"
+msgstr "ضبط این کلاس"
+
+#: stp/models.py
+msgid "Scheduled"
+msgstr "برنامه‌ریزی‌شده"
+
+#: stp/models.py
+msgid "Running"
+msgstr "در حال برگزاری"
+
+#: stp/models.py
+msgid "Ended"
+msgstr "پایان‌یافته"
+
+#: stp/models.py
+msgid "Skipped"
+msgstr "ردشده"
+
+#: stp/models.py
+msgid "Cancelled"
+msgstr "لغوشده"
+
+#: stp/models.py
+msgid "Pending"
+msgstr "در انتظار"
+
+#: stp/models.py
+msgid "Held"
+msgstr "برگزارشده"
+
+#: stp/models.py
+msgid "Ended too early"
+msgstr "زودتر پایان یافت"
+
+#: stp/models.py
+msgid "Student absent"
+msgstr "غیبت دانشجو"
+
+#: stp/models.py
+msgid "Instructor absent"
+msgstr "غیبت مدرس"
+
+#: stp/models.py
+msgid "Nobody joined"
+msgstr "هیچ‌کس وارد نشد"
+
+#: stp/models.py
+msgid "Regular"
+msgstr "عادی"
+
+#: stp/models.py
+msgid "Extra / make-up"
+msgstr "اضافه / جبرانی"
+
+#: stp/reports.py
+msgid "deleted"
+msgstr "حذف‌شده"
+
+#: stp/reports.py
+msgid "Active rooms"
+msgstr "اتاق‌های فعال"
+
+#: stp/reports.py
+msgid "Held in period"
+msgstr "برگزارشده در بازه"
+
+#: stp/reports.py
+msgid "Used (all time)"
+msgstr "مصرف‌شده (کل)"
+
+#: stp/reports.py
+msgid "Remaining (active rooms)"
+msgstr "باقی‌مانده (اتاق‌های فعال)"
+
+#: stp/reports.py
+msgid "Hours taught"
+msgstr "ساعت تدریس"
+
+#: stp/reports.py
+msgid "Instructor summary"
+msgstr "خلاصه مدرسان"
+
+#: stp/reports.py
+msgid ""
+"Period figures use the date range above; used and remaining are cumulative."
+msgstr ""
+"ارقام بازه از محدوده تاریخ بالا می‌آیند؛ مصرف‌شده و باقی‌مانده تجمعی هستند."
+
+#: stp/reports.py
+msgid "Student"
+msgstr "دانشجو"
+
+#: stp/reports.py
+msgid "Mobile"
+msgstr "موبایل"
+
+#: stp/reports.py
+msgid "Total"
+msgstr "کل"
+
+#: stp/reports.py
+msgid "Used"
+msgstr "مصرف‌شده"
+
+#: stp/reports.py
+msgid "Remaining"
+msgstr "باقی‌مانده"
+
+#: stp/reports.py
+msgid "Next session"
+msgstr "جلسه بعدی"
+
+#: stp/reports.py
+msgid "Estimated last session"
+msgstr "جلسه آخر (تخمینی)"
+
+#: stp/reports.py
+msgid "Status"
+msgstr "وضعیت"
+
+#: stp/reports.py
+msgid "Room progress"
+msgstr "پیشرفت اتاق"
+
+#: stp/reports.py
+msgid "The estimated last session assumes no holidays or reschedules."
+msgstr "جلسه آخر با فرض نبودن تعطیلی و جابه‌جایی تخمین زده شده است."
+
+#: stp/reports.py
+msgid "Renewals due"
+msgstr "نیاز به تمدید"
+
+#: stp/reports.py
+msgid "Rooms with %(n)s or fewer sessions left, including finished ones."
+msgstr ""
+"اتاق‌هایی که %(n)s جلسه یا کمتر باقی دارند، از جمله اتاق‌های پایان‌یافته."
+
+#: stp/reports.py
+msgid "Outcome"
+msgstr "نتیجه"
+
+#: stp/reports.py
+msgid "Instructor joined"
+msgstr "ورود مدرس"
+
+#: stp/reports.py
+msgid "Student joined"
+msgstr "ورود دانشجو"
+
+#: stp/reports.py
+msgid "Minutes together"
+msgstr "دقیقه‌های حضور هم‌زمان"
+
+#: stp/reports.py
+msgid "Planned minutes"
+msgstr "دقیقه‌های برنامه‌ریزی‌شده"
+
+#: stp/reports.py
+msgid "Type"
+msgstr "نوع"
+
+#: stp/reports.py
+msgid "Attendance"
+msgstr "حضور و غیاب"
+
+#: stp/reports.py
+msgid ""
+"Join times are when the join link was issued or first seen in the meeting; "
+"they are close to, but not exactly, presence."
+msgstr ""
+"زمان‌های ورود، زمان صدور پیوند ورود یا اولین مشاهده در جلسه است؛ نزدیک به "
+"حضور واقعی است اما دقیقاً برابر آن نیست."
+
+#: stp/reports.py
+msgid "Weekly timetable"
+msgstr "برنامه هفتگی"
+
+#: stp/reports.py
+msgid "Day"
+msgstr "روز"
+
+#: stp/reports.py
+msgid "Minutes"
+msgstr "دقیقه"
+
+#: stp/reports.py
+msgid "Daily classes appear on every day; monthly classes are not listed."
+msgstr ""
+"کلاس‌های روزانه در همه روزها نمایش داده می‌شوند؛ کلاس‌های ماهانه فهرست "
+"نمی‌شوند."
+
+#: stp/reports.py
+msgid "Recordings"
+msgstr "ضبط‌ها"
+
+#: stp/reports.py
+msgid "Shared"
+msgstr "به‌اشتراک‌گذاشته"
+
+#: stp/reports.py
+msgid "Size (MB)"
+msgstr "حجم (مگابایت)"
+
+#: stp/reports.py
+msgid "Past retention"
+msgstr "گذشته از نگهداری"
+
+#: stp/reports.py
+msgid ""
+"'Past retention' counts recordings older than the retention period that are "
+"waiting for deletion."
+msgstr ""
+"«گذشته از نگهداری» ضبط‌هایی است که از دوره نگهداری گذشته‌اند و منتظر حذف "
+"هستند."
+
+#: stp/reports.py
+msgid "Disabled"
+msgstr "غیرفعال"
+
+#: stp/reports.py
+msgid "Sessions used up"
+msgstr "جلسات تمام‌شده"
+
+#: stp/reports.py
+msgid "Archived"
+msgstr "بایگانی‌شده"
+
+#: stp/services.py
+msgid "Welcome to %(title)s!"
+msgstr "به %(title)s خوش آمدید!"
+
+#: stp/services.py
+msgid ""
+"The class server is not configured yet. Please contact your coordinator."
+msgstr "سرور کلاس هنوز پیکربندی نشده است. لطفاً با هماهنگ‌کننده تماس بگیرید."
+
+#: stp/services.py
+msgid "No class is running in this room right now."
+msgstr "اکنون کلاسی در این اتاق در حال برگزاری نیست."
+
+#: stp/services.py
+msgid "This class is not open for joining right now."
+msgstr "این کلاس اکنون برای ورود باز نیست."
+
+#: stp/services.py
+msgid "This class has already ended."
+msgstr "این کلاس قبلاً پایان یافته است."
+
+#: stp/services.py
+msgid ""
+"The class server is not reachable right now. Please try again in a minute."
+msgstr "سرور کلاس اکنون در دسترس نیست. لطفاً یک دقیقه دیگر دوباره تلاش کنید."
+
+#: stp/services.py
+msgid "Class time is over. This room will close at %(time)s. Please wrap up."
+msgstr ""
+"وقت کلاس تمام شد. این اتاق ساعت %(time)s بسته می‌شود. لطفاً جمع‌بندی کنید."
+
+#: stp/views_panel.py
+msgid "Administrators only."
+msgstr "فقط برای مدیران سیستم."
+
+#: stp/views_panel.py
+msgid "Not started"
+msgstr "شروع نشده"
+
+#: stp/views_panel.py
+msgid "Upcoming"
+msgstr "پیش‌رو"
+
+#: stp/views_panel.py
+msgid "Saved."
+msgstr "ذخیره شد."
+
+#: stp/views_panel.py
+msgid "New instructor"
+msgstr "مدرس جدید"
+
+#: stp/views_panel.py
+msgid ""
+"This instructor still has rooms. Move or delete them first, or just "
+"deactivate the instructor."
+msgstr ""
+"این مدرس هنوز اتاق دارد. ابتدا آن‌ها را منتقل یا حذف کنید، یا فقط مدرس را "
+"غیرفعال کنید."
+
+#: stp/views_panel.py
+msgid "Instructor deleted."
+msgstr "مدرس حذف شد."
+
+#: stp/views_panel.py
+msgid "Delete instructor"
+msgstr "حذف مدرس"
+
+#: stp/views_panel.py
+msgid "Delete %(name)s? Their session history stays in the reports."
+msgstr "%(name)s حذف شود؟ سابقه جلسات او در گزارش‌ها باقی می‌ماند."
+
+#: stp/views_panel.py
+msgid "New class room"
+msgstr "اتاق کلاس جدید"
+
+#: stp/views_panel.py
+msgid "A new class link was created. The old link no longer works."
+msgstr "پیوند کلاس جدید ساخته شد. پیوند قبلی دیگر کار نمی‌کند."
+
+#: stp/views_panel.py
+msgid "Adjustment saved."
+msgstr "اصلاح ذخیره شد."
+
+#: stp/views_panel.py
+msgid "Check the adjustment fields."
+msgstr "فیلدهای اصلاح را بررسی کنید."
+
+#: stp/views_panel.py
+msgid "The extra session must be in the future."
+msgstr "جلسه اضافه باید در آینده باشد."
+
+#: stp/views_panel.py
+msgid "Extra session added."
+msgstr "جلسه اضافه افزوده شد."
+
+#: stp/views_panel.py
+msgid "Could not add that session (maybe one already exists at that time)."
+msgstr "افزودن این جلسه ممکن نبود (شاید در همان زمان جلسه‌ای وجود دارد)."
+
+#: stp/views_panel.py
+msgid "Check the date and time."
+msgstr "تاریخ و ساعت را بررسی کنید."
+
+#: stp/views_panel.py
+msgid "Session skipped. It does not use up the quota."
+msgstr "جلسه رد شد. از سهمیه کم نمی‌شود."
+
+#: stp/views_panel.py
+msgid "That session cannot be skipped."
+msgstr "این جلسه قابل رد کردن نیست."
+
+#: stp/views_panel.py
+msgid "The class was ended."
+msgstr "کلاس پایان داده شد."
+
+#: stp/views_panel.py
+msgid "coordinator"
+msgstr "هماهنگ‌کننده"
+
+#: stp/views_panel.py
+msgid "Room deleted."
+msgstr "اتاق حذف شد."
+
+#: stp/views_panel.py
+msgid "Delete room"
+msgstr "حذف اتاق"
+
+#: stp/views_panel.py
+msgid ""
+"Delete the room of %(name)s? The class link stops working. Session history "
+"stays in the reports."
+msgstr ""
+"اتاق %(name)s حذف شود؟ پیوند کلاس از کار می‌افتد. سابقه جلسات در گزارش‌ها "
+"باقی می‌ماند."
+
+#: stp/views_panel.py
+msgid "The recording can now be opened with its public link."
+msgstr "اکنون ضبط با پیوند عمومی قابل مشاهده است."
+
+#: stp/views_panel.py
+msgid "The public link was switched off."
+msgstr "پیوند عمومی خاموش شد."
+
+#: stp/views_panel.py
+msgid "Recording deleted."
+msgstr "ضبط حذف شد."
+
+#: stp/views_panel.py
+msgid "Check the filters."
+msgstr "فیلترها را بررسی کنید."
+
+#: stp/views_panel.py
+msgid "You cannot deactivate or demote your own account."
+msgstr "نمی‌توانید حساب خودتان را غیرفعال یا تنزل دهید."
+
+#: stp/views_panel.py
+msgid "New user"
+msgstr "کاربر جدید"
+
+#: stp/views_panel.py
+msgid "Connected to BBB %(version)s. %(n)s meeting(s) running."
+msgstr "اتصال به BBB نسخه %(version)s برقرار شد. %(n)s جلسه در حال اجراست."
+
+#: stp/views_panel.py
+msgid "BBB connection failed: %(msg)s"
+msgstr "اتصال به BBB ناموفق بود: %(msg)s"
+
+#: stp/views_panel.py
+msgid "Settings saved."
+msgstr "تنظیمات ذخیره شد."
+
+#: stp/views_public.py
+msgid "Too many failed attempts. Try again in 15 minutes."
+msgstr "تلاش ناموفق بیش از حد. ۱۵ دقیقه دیگر دوباره تلاش کنید."
+
+#: stp/views_public.py
+msgid "Too many wrong codes. Try again in 15 minutes."
+msgstr "کدهای نادرست بیش از حد. ۱۵ دقیقه دیگر دوباره تلاش کنید."
+
+#: stp/views_public.py
+msgid "That code is not valid for this class."
+msgstr "این کد برای این کلاس معتبر نیست."
+
+#: stp/views_public.py
+msgid "That code is not valid."
+msgstr "این کد معتبر نیست."
+
+#: stp/templates/404.html
+msgid "This page does not exist."
+msgstr "این صفحه وجود ندارد."
+
+#: stp/templates/stp/login.html
+msgid "Sign in"
+msgstr "ورود"
+
+#: stp/templates/stp/login.html
+msgid "Wrong username or password."
+msgstr "نام کاربری یا گذرواژه اشتباه است."
+
+#: stp/templates/stp/login.html
+msgid "Username"
+msgstr "نام کاربری"
+
+#: stp/templates/stp/login.html
+msgid "Instructors: open your class link, or"
+msgstr "مدرسان: پیوند کلاس خود را باز کنید، یا"
+
+#: stp/templates/stp/login.html
+msgid "use your access code here"
+msgstr "کد دسترسی خود را اینجا وارد کنید"
+
+#: stp/templates/stp/panel/audit.html
+msgid "Audit log"
+msgstr "گزارش رویدادها"
+
+#: stp/templates/stp/panel/audit.html
+msgid "Search"
+msgstr "جستجو"
+
+#: stp/templates/stp/panel/audit.html
+msgid "When"
+msgstr "زمان"
+
+#: stp/templates/stp/panel/audit.html
+msgid "User"
+msgstr "کاربر"
+
+#: stp/templates/stp/panel/audit.html
+msgid "Action"
+msgstr "عملیات"
+
+#: stp/templates/stp/panel/audit.html
+msgid "Target"
+msgstr "هدف"
+
+#: stp/templates/stp/panel/audit.html
+msgid "Detail"
+msgstr "جزئیات"
+
+#: stp/templates/stp/panel/base.html
+msgid "Dashboard"
+msgstr "داشبورد"
+
+#: stp/templates/stp/panel/base.html
+msgid "Classes"
+msgstr "کلاس‌ها"
+
+#: stp/templates/stp/panel/base.html
+msgid "Instructors"
+msgstr "مدرسان"
+
+#: stp/templates/stp/panel/base.html
+msgid "Reports"
+msgstr "گزارش‌ها"
+
+#: stp/templates/stp/panel/base.html
+msgid "Users"
+msgstr "کاربران"
+
+#: stp/templates/stp/panel/base.html
+msgid "Settings"
+msgstr "تنظیمات"
+
+#: stp/templates/stp/panel/base.html
+msgid "Sign out"
+msgstr "خروج"
+
+#: stp/templates/stp/panel/confirm.html
+msgid "This cannot be done while rooms still belong to this instructor."
+msgstr "تا زمانی که اتاقی متعلق به این مدرس است، این کار ممکن نیست."
+
+#: stp/templates/stp/panel/confirm.html
+msgid "Delete the recordings too"
+msgstr "ضبط‌ها هم حذف شوند"
+
+#: stp/templates/stp/panel/confirm.html
+msgid "Keep the recordings (they stay listed under Recordings)"
+msgstr "ضبط‌ها بمانند (در بخش ضبط‌ها باقی می‌مانند)"
+
+#: stp/templates/stp/panel/confirm.html
+msgid "Delete"
+msgstr "حذف"
+
+#: stp/templates/stp/panel/confirm.html
+msgid "Cancel"
+msgstr "انصراف"
+
+#: stp/templates/stp/panel/confirm.html
+msgid "This room has %(n)s recording(s)."
+msgstr "این اتاق %(n)s ضبط دارد."
+
+#: stp/templates/stp/panel/dashboard.html
+msgid ""
+"The BBB server is not configured. Nobody can join classes until an "
+"administrator sets it up in Settings."
+msgstr ""
+"سرور BBB پیکربندی نشده است. تا زمانی که مدیر سیستم آن را در تنظیمات "
+"راه‌اندازی نکند، هیچ‌کس نمی‌تواند وارد کلاس شود."
+
+#: stp/templates/stp/panel/dashboard.html
+msgid "Active classes"
+msgstr "کلاس‌های فعال"
+
+#: stp/templates/stp/panel/dashboard.html
+msgid "Active instructors"
+msgstr "مدرسان فعال"
+
+#: stp/templates/stp/panel/dashboard.html
+msgid "Running now"
+msgstr "در حال برگزاری"
+
+#: stp/templates/stp/panel/dashboard.html
+msgid "No class is running."
+msgstr "کلاسی در حال برگزاری نیست."
+
+#: stp/templates/stp/panel/dashboard.html
+msgid "Running low on sessions"
+msgstr "رو به اتمام (کم‌بودن جلسات)"
+
+#: stp/templates/stp/panel/dashboard.html
+msgid "Today's classes"
+msgstr "کلاس‌های امروز"
+
+#: stp/templates/stp/panel/dashboard.html
+msgid "No classes scheduled today."
+msgstr "امروز کلاسی برنامه‌ریزی نشده است."
+
+#: stp/templates/stp/panel/form.html
+msgid "Save"
+msgstr "ذخیره"
+
+#: stp/templates/stp/panel/instructor_code.html
+msgid "Access code"
+msgstr "کد دسترسی"
+
+#: stp/templates/stp/panel/instructor_code.html
+msgid "Instructor created."
+msgstr "مدرس ساخته شد."
+
+#: stp/templates/stp/panel/instructor_code.html
+msgid "A new access code was created."
+msgstr "کد دسترسی جدید ساخته شد."
+
+#: stp/templates/stp/panel/instructor_code.html
+msgid ""
+"Give this code to the instructor now. For security it is stored hashed and "
+"cannot be shown again."
+msgstr ""
+"همین حالا این کد را به مدرس بدهید. برای امنیت، کد به‌صورت هش ذخیره می‌شود و "
+"دوباره قابل نمایش نیست."
+
+#: stp/templates/stp/panel/instructor_code.html
+msgid "Copy"
+msgstr "کپی"
+
+#: stp/templates/stp/panel/instructor_code.html
+msgid "Done"
+msgstr "انجام شد"
+
+#: stp/templates/stp/panel/instructor_code.html
+msgid ""
+"One code opens every class of this instructor. If it leaks, create a new "
+"one."
+msgstr ""
+"یک کد همه کلاس‌های این مدرس را باز می‌کند. اگر فاش شد، کد جدید بسازید."
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid "Rooms"
+msgstr "اتاق‌ها"
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid "Class"
+msgstr "کلاس"
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid "Edit"
+msgstr "ویرایش"
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid "Create a new access code? The old code stops working immediately."
+msgstr "کد دسترسی جدید ساخته شود؟ کد قبلی بلافاصله از کار می‌افتد."
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid "New code"
+msgstr "کد جدید"
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid "No instructors yet."
+msgstr "هنوز مدرسی ثبت نشده است."
+
+#: stp/templates/stp/panel/recording_list.html
+msgid ""
+"Only administrators and coordinators can see recordings here. A recording "
+"becomes reachable by others only after you switch on its public link."
+msgstr ""
+"فقط مدیران سیستم و هماهنگ‌کنندگان اینجا ضبط‌ها را می‌بینند. ضبط فقط پس از "
+"روشن کردن پیوند عمومی برای دیگران در دسترس می‌شود."
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Search student or instructor"
+msgstr "جستجوی دانشجو یا مدرس"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "All instructors"
+msgstr "همه مدرسان"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Any visibility"
+msgstr "هر وضعیت نمایش"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Private"
+msgstr "خصوصی"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Public link on"
+msgstr "پیوند عمومی روشن"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Filter"
+msgstr "فیلتر"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Recorded"
+msgstr "ضبط‌شده"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Visibility"
+msgstr "وضعیت نمایش"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Expires"
+msgstr "انقضا"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Link expired"
+msgstr "پیوند منقضی شده"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Open"
+msgstr "باز کردن"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Renew link"
+msgstr "تمدید پیوند"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Turn public link on"
+msgstr "روشن کردن پیوند عمومی"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Turn off"
+msgstr "خاموش کردن"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "Delete this recording permanently?"
+msgstr "این ضبط برای همیشه حذف شود؟"
+
+#: stp/templates/stp/panel/recording_list.html
+msgid "No recordings yet. They appear here once BBB has processed them."
+msgstr "هنوز ضبطی وجود ندارد. پس از پردازش BBB اینجا نمایش داده می‌شود."
+
+#: stp/templates/stp/panel/report.html
+msgid "Apply"
+msgstr "اعمال"
+
+#: stp/templates/stp/panel/report.html
+msgid "Nothing to show."
+msgstr "چیزی برای نمایش نیست."
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Class link"
+msgstr "پیوند کلاس"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid ""
+"This link never changes. Students use it without signing in; instructors "
+"enter their access code on the page."
+msgstr ""
+"این پیوند هرگز تغییر نمی‌کند. دانشجویان بدون ورود از آن استفاده می‌کنند؛ "
+"مدرسان کد دسترسی خود را در همان صفحه وارد می‌کنند."
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Create a new link? The old link stops working."
+msgstr "پیوند جدید ساخته شود؟ پیوند قبلی از کار می‌افتد."
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Create a new link"
+msgstr "ساخت پیوند جدید"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Details"
+msgstr "جزئیات"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Schedule"
+msgstr "برنامه"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "min"
+msgstr "دقیقه"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Recording"
+msgstr "ضبط"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "On"
+msgstr "روشن"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Off"
+msgstr "خاموش"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Sessions"
+msgstr "جلسات"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "remaining"
+msgstr "باقی‌مانده"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Disable class"
+msgstr "غیرفعال کردن کلاس"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Enable class"
+msgstr "فعال کردن کلاس"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Restore from archive"
+msgstr "بازگردانی از بایگانی"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Archive"
+msgstr "بایگانی"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Join as observer"
+msgstr "ورود به‌عنوان ناظر"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "End the running class now?"
+msgstr "کلاس در حال برگزاری اکنون پایان یابد؟"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "End class now"
+msgstr "پایان کلاس"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Upcoming sessions"
+msgstr "جلسات پیش‌رو"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Skip this session? It will not use up the quota."
+msgstr "این جلسه رد شود؟ از سهمیه کم نمی‌شود."
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Skip"
+msgstr "رد کردن"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Add an extra session"
+msgstr "افزودن جلسه اضافه"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Add"
+msgstr "افزودن"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid ""
+"Use this for make-up classes or to move a skipped class to another time."
+msgstr ""
+"برای کلاس جبرانی یا انتقال جلسه ردشده به زمان دیگر از این گزینه استفاده "
+"کنید."
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Correct the session count"
+msgstr "اصلاح تعداد جلسات"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Save adjustment"
+msgstr "ذخیره اصلاح"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Session history"
+msgstr "سابقه جلسات"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "extra"
+msgstr "اضافه"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "All recordings"
+msgstr "همه ضبط‌ها"
+
+#: stp/templates/stp/panel/room_list.html
+msgid "Search name, mobile, description"
+msgstr "جستجوی نام، موبایل، توضیحات"
+
+#: stp/templates/stp/panel/room_list.html
+msgid "Not archived"
+msgstr "بایگانی‌نشده"
+
+#: stp/templates/stp/panel/room_list.html
+msgid "Any day"
+msgstr "هر روز"
+
+#: stp/templates/stp/panel/room_list.html
+msgid "No classes found."
+msgstr "کلاسی پیدا نشد."
+
+#: stp/templates/stp/panel/settings.html
+msgid "Branding and language"
+msgstr "ظاهر و زبان"
+
+#: stp/templates/stp/panel/settings.html
+msgid "BigBlueButton connection"
+msgstr "اتصال به BigBlueButton"
+
+#: stp/templates/stp/panel/settings.html
+msgid "A secret is stored."
+msgstr "رمز ذخیره شده است."
+
+#: stp/templates/stp/panel/settings.html
+msgid "No secret stored yet."
+msgstr "هنوز رمزی ذخیره نشده است."
+
+#: stp/templates/stp/panel/settings.html
+msgid "Get it on the BBB server with: bbb-conf --secret"
+msgstr "آن را روی سرور BBB با این دستور بگیرید: bbb-conf --secret"
+
+#: stp/templates/stp/panel/settings.html
+msgid "Save first, then use “Test connection” below."
+msgstr "ابتدا ذخیره کنید، سپس از «آزمایش اتصال» در پایین استفاده کنید."
+
+#: stp/templates/stp/panel/settings.html
+msgid "Class access window"
+msgstr "بازه دسترسی به کلاس"
+
+#: stp/templates/stp/panel/settings.html
+msgid "Defaults for new classes"
+msgstr "پیش‌فرض‌های کلاس‌های جدید"
+
+#: stp/templates/stp/panel/settings.html
+msgid "Retention and sharing"
+msgstr "نگهداری و اشتراک‌گذاری"
+
+#: stp/templates/stp/panel/settings.html
+msgid "Save settings"
+msgstr "ذخیره تنظیمات"
+
+#: stp/templates/stp/panel/settings.html
+msgid "Test connection"
+msgstr "آزمایش اتصال"
+
+#: stp/templates/stp/panel/user_list.html
+msgid "Last sign-in"
+msgstr "آخرین ورود"
+
+#: stp/templates/stp/public/instructor_login.html
+msgid "Instructor sign-in"
+msgstr "ورود مدرس"
+
+#: stp/templates/stp/public/instructor_login.html
+msgid "Continue"
+msgstr "ادامه"
+
+#: stp/templates/stp/public/instructor_portal.html
+msgid "My classes"
+msgstr "کلاس‌های من"
+
+#: stp/templates/stp/public/instructor_portal.html
+msgid "Next class"
+msgstr "کلاس بعدی"
+
+#: stp/templates/stp/public/instructor_portal.html
+msgid "Sessions left"
+msgstr "جلسات باقی‌مانده"
+
+#: stp/templates/stp/public/instructor_portal.html
+msgid "Open class page"
+msgstr "باز کردن صفحه کلاس"
+
+#: stp/templates/stp/public/instructor_portal.html
+msgid "No active classes."
+msgstr "کلاس فعالی وجود ندارد."
+
+#: stp/templates/stp/public/join.html
+msgid "You left the class. You can rejoin below."
+msgstr "از کلاس خارج شدید. می‌توانید در پایین دوباره وارد شوید."
+
+#: stp/templates/stp/public/join.html
+msgid ""
+"This class is not available right now. Please contact your coordinator."
+msgstr "این کلاس اکنون در دسترس نیست. لطفاً با هماهنگ‌کننده تماس بگیرید."
+
+#: stp/templates/stp/public/join.html
+msgid ""
+"All sessions of this course have been used. Please contact your coordinator "
+"to continue."
+msgstr ""
+"همه جلسات این دوره استفاده شده است. برای ادامه لطفاً با هماهنگ‌کننده تماس "
+"بگیرید."
+
+#: stp/templates/stp/public/join.html
+msgid "There are no upcoming sessions."
+msgstr "جلسه‌ای در پیش نیست."
+
+#: stp/templates/stp/public/join.html
+msgid "This session has ended."
+msgstr "این جلسه پایان یافته است."
+
+#: stp/templates/stp/public/join.html
+msgid "Your class is in progress."
+msgstr "کلاس شما در حال برگزاری است."
+
+#: stp/templates/stp/public/join.html
+msgid "Your class starts at"
+msgstr "کلاس شما شروع می‌شود در ساعت"
+
+#: stp/templates/stp/public/join.html
+msgid "Join as instructor"
+msgstr "ورود به‌عنوان مدرس"
+
+#: stp/templates/stp/public/join.html
+msgid "Join class"
+msgstr "ورود به کلاس"
+
+#: stp/templates/stp/public/join.html
+msgid "I am the instructor"
+msgstr "من مدرس هستم"
+
+#: stp/templates/stp/public/join.html
+msgid "The class opens %(n)s minutes before the start time in:"
+msgstr "کلاس %(n)s دقیقه پیش از ساعت شروع باز می‌شود، تا:"
+
+#: stp/templates/stp/base.html
+msgid "Today"
+msgstr "امروز"
+
+#: stp/templates/stp/base.html
+msgid "Clear"
+msgstr "پاک کردن"
+
+#: stp/templates/stp/base.html
+msgid "Close"
+msgstr "بستن"
+
+#: stp/templates/stp/base.html
+msgid "OK"
+msgstr "تأیید"
+
+#: stp/templates/stp/base.html
+msgid "Hour"
+msgstr "ساعت"
+
+#: stp/templates/stp/base.html
+msgid "Minute"
+msgstr "دقیقه"
+
+#: stp/templates/stp/base.html
+msgid "Previous month"
+msgstr "ماه قبل"
+
+#: stp/templates/stp/base.html
+msgid "Next month"
+msgstr "ماه بعد"
+
+#: stp/templates/stp/base.html
+msgid "Select a date"
+msgstr "انتخاب تاریخ"
+
+#: stp/templates/stp/base.html
+msgid "Select a time"
+msgstr "انتخاب ساعت"
+
+#: stp/templates/stp/base.html
+msgid "Please choose a value."
+msgstr "لطفاً یک مقدار انتخاب کنید."
+
+#: stp/templates/stp/base.html
+msgid "Show password"
+msgstr "نمایش گذرواژه"
+
+#: stp/templates/stp/base.html
+msgid "Hide password"
+msgstr "پنهان کردن گذرواژه"
+
+#: stp/templates/stp/login.html
+msgid "One permanent link for every class"
+msgstr "یک پیوند دائمی برای هر کلاس"
+
+#: stp/templates/stp/login.html
+msgid "Sessions, attendance and quota counted automatically"
+msgstr "جلسات، حضور و غیاب و سهمیه به‌صورت خودکار محاسبه می‌شوند"
+
+#: stp/templates/stp/login.html
+msgid "Recordings and reports in one place"
+msgstr "ضبط کلاس‌ها و گزارش‌ها در یک مکان"
+
+#: stp/templates/stp/login.html
+msgid "Welcome back. Enter your details to continue."
+msgstr "خوش آمدید. برای ادامه اطلاعات ورود را وارد کنید."
+
+#: stp/templates/stp/panel/dashboard.html
+msgid ""
+"Start this class now? The class link opens for the student and the "
+"instructor, and you will join the room as a moderator."
+msgstr ""
+"این کلاس همین حالا شروع شود؟ پیوند کلاس برای دانش‌آموز و مدرس باز می‌شود و "
+"شما به‌عنوان مدیر وارد اتاق می‌شوید."
+
+#: stp/templates/stp/panel/dashboard.html
+msgid "Start now"
+msgstr "شروع همین حالا"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "Start class now"
+msgstr "شروع کلاس همین حالا"
+
+#: stp/templates/stp/panel/room_detail.html
+msgid "manual start"
+msgstr "شروع دستی"
+
+#: stp/views_panel.py
+msgid "New access codes created: %(n)s"
+msgstr "کدهای دسترسی جدید ساخته شد: %(n)s"
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid ""
+"Create new access codes for every instructor without a visible code? Their "
+"current codes stop working immediately, so you must give them the new ones."
+msgstr ""
+"برای همه مدرسانی که کد قابل نمایش ندارند کد دسترسی جدید ساخته شود؟ کد فعلی "
+"آن‌ها بلافاصله از کار می‌افتد و باید کد جدید را به آن‌ها بدهید."
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid "Create visible codes"
+msgstr "ساخت کدهای قابل نمایش"
+
+#: stp/templates/stp/panel/instructor_list.html
+msgid ""
+"%(missing_codes)s instructor(s) have no visible access code yet (their codes"
+" were created before codes could be shown)."
+msgstr ""
+"%(missing_codes)s مدرس هنوز کد دسترسی قابل نمایش ندارند (کدهای آن‌ها پیش از "
+"امکان نمایش کد ساخته شده است)."

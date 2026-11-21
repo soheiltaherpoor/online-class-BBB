@@ -1,0 +1,12 @@
+{% extends "stp/panel/base.html" %}{% load i18n %}
+{% block title %}{% trans "Access code" %} · {{ site.title }}{% endblock %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<h1>{{ instructor.name }}</h1>
+<div class="card">
+  <p>{% if created %}{% trans "Instructor created." %}{% else %}{% trans "A new access code was created." %}{% endif %} {% trans "Give this code to the instructor now. For security it is stored hashed and cannot be shown again." %}</p>
+  <div class="code" id="the-code">{{ code }}</div>
+  <div class="row mt"><button type="button" data-copy="#the-code">{% trans "Copy" %}</button><a class="btn ghost" href="{% url 'instructor_list' %}">{% trans "Done" %}</a></div>
+  <p class="help mt">{% trans "One code opens every class of this instructor. If it leaks, create a new one." %}</p>
+</div>
+{% endblock %}

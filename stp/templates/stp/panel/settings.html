@@ -1,0 +1,54 @@
+{% extends "stp/panel/base.html" %}{% load i18n %}
+{% block title %}{% trans "Settings" %} · {{ site.title }}{% endblock %}
+{% block content %}
+<h1>{% trans "Settings" %}</h1>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="grid g2">
+    <div class="card"><h2>{% trans "Branding and language" %}</h2>
+      {% include "stp/panel/_field.html" with f=form.title %}
+      {% include "stp/panel/_field.html" with f=form.tagline %}
+      {% include "stp/panel/_field.html" with f=form.logo %}
+      {% include "stp/panel/_field.html" with f=form.clear_logo %}
+      {% include "stp/panel/_field.html" with f=form.primary_color %}
+      {% include "stp/panel/_field.html" with f=form.language %}
+      {% include "stp/panel/_field.html" with f=form.calendar %}
+      {% include "stp/panel/_field.html" with f=form.timezone %}
+      {% include "stp/panel/_field.html" with f=form.public_url %}
+    </div>
+    <div class="card"><h2>{% trans "BigBlueButton connection" %}</h2>
+      {% include "stp/panel/_field.html" with f=form.bbb_url %}
+      {% include "stp/panel/_field.html" with f=form.bbb_secret_new %}
+      <p class="help">{% if secret_set %}{% trans "A secret is stored." %}{% else %}{% trans "No secret stored yet." %}{% endif %} {% trans "Get it on the BBB server with: bbb-conf --secret" %}</p>
+      {% include "stp/panel/_field.html" with f=form.bbb_checksum %}
+      {% include "stp/panel/_field.html" with f=form.bbb_timeout %}
+      <p class="help">{% trans "Save first, then use “Test connection” below." %}</p>
+    </div>
+    <div class="card"><h2>{% trans "Class access window" %}</h2>
+      {% include "stp/panel/_field.html" with f=form.join_buffer_before %}
+      {% include "stp/panel/_field.html" with f=form.join_buffer_after %}
+      {% include "stp/panel/_field.html" with f=form.timeup_notice %}
+      {% include "stp/panel/_field.html" with f=form.min_held_minutes %}
+    </div>
+    <div class="card"><h2>{% trans "Defaults for new classes" %}</h2>
+      {% include "stp/panel/_field.html" with f=form.default_duration %}
+      {% include "stp/panel/_field.html" with f=form.default_sessions %}
+      {% include "stp/panel/_field.html" with f=form.default_record %}
+      {% include "stp/panel/_field.html" with f=form.default_mute_on_join %}
+      {% include "stp/panel/_field.html" with f=form.max_participants %}
+      {% include "stp/panel/_field.html" with f=form.welcome_message %}
+      {% include "stp/panel/_field.html" with f=form.default_presentation_url %}
+    </div>
+    <div class="card"><h2>{% trans "Retention and sharing" %}</h2>
+      {% include "stp/panel/_field.html" with f=form.auto_delete_recordings %}
+      {% include "stp/panel/_field.html" with f=form.recording_retention_days %}
+      {% include "stp/panel/_field.html" with f=form.auto_delete_rooms %}
+      {% include "stp/panel/_field.html" with f=form.room_retention_days %}
+      {% include "stp/panel/_field.html" with f=form.share_default_days %}
+      {% include "stp/panel/_field.html" with f=form.renewal_threshold %}
+    </div>
+  </div>
+  <button type="submit">{% trans "Save settings" %}</button>
+</form>
+<form method="post" class="mt">{% csrf_token %}<input type="hidden" name="action" value="test"><button class="ghost" type="submit">{% trans "Test connection" %}</button></form>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "stp/base.html" %}{% load i18n stp_tags %}
+{% block title %}{{ room.student_name }} · {{ site.title }}{% endblock %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<div class="card hero">
+  <h1>{{ room.student_name }}</h1>
+  <p class="muted">{% trans "Instructor" %}: {{ room.instructor.name }}</p>
+
+  {% if left and state.status == "open" %}<p class="muted">{% trans "You left the class. You can rejoin below." %}</p>{% endif %}
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+  {% if state.status == "disabled" %}
+    <p>{% trans "This class is not available right now. Please contact your coordinator." %}</p>
+  {% elif state.status == "exhausted" %}
+    <p>{% trans "All sessions of this course have been used. Please contact your coordinator to continue." %}</p>
+  {% elif state.status == "finished" %}
+    <p>{% trans "There are no upcoming sessions." %}</p>
+  {% elif state.status == "waiting" %}
+    <p>{% trans "Next class" %}: <b>{% dt state.next_start %}</b></p>
+    <p class="muted">{% blocktrans trimmed with n=site.join_buffer_before %}The class opens {{ n }} minutes before the start time in:{% endblocktrans %}</p>
+    <p class="big"><span data-countdown="{{ state.opens_at|date:'U' }}"></span></p>
+  {% elif state.status == "ended" %}
+    <p>{% trans "This session has ended." %}</p>
+    {% if state.next_start %}<p>{% trans "Next class" %}: <b>{% dt state.next_start %}</b></p>{% endif %}
+  {% elif state.status == "open" %}
+    <p>{% if state.class_started %}{% trans "Your class is in progress." %}{% else %}{% trans "Your class starts at" %} <b>{% time_ state.occurrence %}</b>{% endif %}</p>
+    <form method="post" class="mt">{% csrf_token %}
+      {% if is_instructor %}
+        <input type="hidden" name="action" value="instructor">
+        <button type="submit">{% trans "Join as instructor" %}</button>
+      {% else %}
+        <input type="hidden" name="action" value="student">
+        <button type="submit">{% trans "Join class" %}</button>
+      {% endif %}
+    </form>
+  {% endif %}
+</div>
+
+{% if state.status == "open" and not is_instructor %}
+<div class="card">
+  <details {% if show_code %}open{% endif %}>
+    <summary>{% trans "I am the instructor" %}</summary>
+    <form method="post" class="mt">{% csrf_token %}
+      <input type="hidden" name="action" value="instructor">
+      <div class="field"><label for="code">{% trans "Access code" %}</label><input class="ltr" type="text" id="code" name="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></div>
+      <button type="submit">{% trans "Join as instructor" %}</button>
+    </form>
+  </details>
+</div>
+{% elif not is_instructor and state.status != "open" %}
+<p class="foot"><a href="{% url 'instructor_portal' %}">{% trans "Instructor sign-in" %}</a></p>
+{% endif %}
+{% endblock %}

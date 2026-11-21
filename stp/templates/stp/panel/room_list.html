@@ -1,0 +1,37 @@
+{% extends "stp/panel/base.html" %}{% load i18n stp_tags %}
+{% block title %}{% trans "Classes" %} · {{ site.title }}{% endblock %}
+{% block content %}
+<div class="row"><h1>{% trans "Classes" %}</h1><span class="spacer"></span><a class="btn" href="{% url 'room_new' %}">+ {% trans "New class room" %}</a></div>
+<form class="filters" method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search name, mobile, description' %}">
+  <select name="instructor"><option value="">{% trans "All instructors" %}</option>{% for i in instructors %}<option value="{{ i.pk }}" {% if sel_instructor == i.pk|stringformat:"s" %}selected{% endif %}>{{ i.name }}</option>{% endfor %}</select>
+  <select name="state">
+    <option value="">{% trans "Not archived" %}</option>
+    <option value="active" {% if sel_state == "active" %}selected{% endif %}>{% trans "Active" %}</option>
+    <option value="disabled" {% if sel_state == "disabled" %}selected{% endif %}>{% trans "Disabled" %}</option>
+    <option value="exhausted" {% if sel_state == "exhausted" %}selected{% endif %}>{% trans "Sessions used up" %}</option>
+    <option value="archived" {% if sel_state == "archived" %}selected{% endif %}>{% trans "Archived" %}</option>
+  </select>
+  <select name="day"><option value="">{% trans "Any day" %}</option>{% for d, label in weekdays %}<option value="{{ d }}" {% if sel_day == d|stringformat:"s" %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button type="submit">{% trans "Filter" %}</button>
+</form>
+<div class="card tw"><table>
+  <tr><th>{% trans "Student" %}</th><th>{% trans "Mobile number" %}</th><th>{% trans "Instructor" %}</th><th>{% trans "Schedule" %}</th><th>{% trans "Sessions" %}</th><th>{% trans "Status" %}</th><th></th></tr>
+  {% for r in page %}
+  <tr>
+    <td><a href="{% url 'room_detail' r.pk %}">{{ r.student_name }}</a>{% if r.description %}<div class="help">{{ r.description|truncatechars:60 }}</div>{% endif %}</td>
+    <td class="ltr">{{ r.student_mobile }}</td>
+    <td>{{ r.instructor.name }}</td>
+    <td>{{ r.get_frequency_display }}{% if r.weekday_labels %} · {{ r.weekday_labels }}{% endif %} · {% time_ r.start_time %}</td>
+    <td>{% num r.used %} / {% num r.sessions_total %}</td>
+    <td>{% if r.archived_at %}<span class="badge">{% trans "Archived" %}</span>{% elif not r.is_active %}<span class="badge bad">{% trans "Disabled" %}</span>{% elif r.remaining <= 0 %}<span class="badge bad">{% trans "Sessions used up" %}</span>{% else %}<span class="badge ok">{% trans "Active" %}</span>{% endif %}</td>
+    <td><form method="post" action="{% url 'room_action' r.pk %}" data-confirm="{% trans 'Start this class now? The class link opens for the student and the instructor, and you will join the room as a moderator.' %}">{% csrf_token %}<input type="hidden" name="action" value="start_now"><button class="success sm" type="submit">▶ {% trans "Start now" %}</button></form></td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="muted">{% trans "No classes found." %}</td></tr>{% endfor %}
+</table></div>
+{% if page.paginator.num_pages > 1 %}<div class="pager">
+  {% if page.has_previous %}<a href="?{{ qs }}&page={{ page.previous_page_number }}">‹</a>{% endif %}
+  <span>{% num page.number %} / {% num page.paginator.num_pages %}</span>
+  {% if page.has_next %}<a href="?{{ qs }}&page={{ page.next_page_number }}">›</a>{% endif %}
+</div>{% endif %}
+{% endblock %}
