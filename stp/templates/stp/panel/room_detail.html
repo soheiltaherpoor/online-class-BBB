@@ -63,7 +63,9 @@
   <div class="row"><span>{% dt s %}{% if s in extra_starts %} <span class="badge">{% trans "extra" %}</span>{% endif %}</span><span class="spacer"></span>
     <form method="post" action="{% url 'room_action' room.pk %}" class="row" data-confirm="{% trans 'The student gave notice and the class cannot be moved? The session will be skipped, shown in red, and will not use up the quota.' %}">{% csrf_token %}<input type="hidden" name="action" value="skip"><input type="hidden" name="start" value="{{ s.isoformat }}">
       {% if skip_reasons|length > 1 %}<select name="reason">{% for r in skip_reasons %}<option value="{{ r.pk }}">{{ r.label }}</option>{% endfor %}</select>{% elif skip_reasons %}<input type="hidden" name="reason" value="{{ skip_reasons.0.pk }}">{% endif %}
-      <button class="ghost sm" type="submit">{% trans "Absent with notice (skip)" %}</button></form></div>
+      <button class="ghost sm" type="submit">{% trans "Absent with notice (skip)" %}</button></form>
+    <form method="post" action="{% url 'room_action' room.pk %}" class="row" data-confirm="{% trans 'Cancel this class? It will be shown in gray and will not use up the quota.' %}">{% csrf_token %}<input type="hidden" name="action" value="cancel"><input type="hidden" name="start" value="{{ s.isoformat }}">
+      <button class="ghost sm" type="submit">{% trans "Cancel class" %}</button></form></div>
   {% empty %}<p class="muted">—</p>{% endfor %}
   <h2 class="mt">{% trans "Add an extra session" %}</h2>
   <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="extra">

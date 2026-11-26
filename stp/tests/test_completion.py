@@ -29,6 +29,8 @@ class BuiltinStatusTests(TestCase):
         self.assertEqual((held.color, held.counts_as_held, held.instructor_selectable), ("green", True, True))
         self.assertEqual((absent.color, absent.counts_as_held, absent.instructor_selectable), ("orange", False, True))
         self.assertEqual((notice.color, notice.is_skip, notice.instructor_selectable), ("red", True, False))
+        cancelled = CompletionReason.objects.get(code="cancelled")
+        self.assertEqual((cancelled.color, cancelled.is_skip, cancelled.instructor_selectable), ("gray", True, False))
 
     def test_outcome_follows_the_status(self):
         o = services.outcome_for_reason
@@ -40,8 +42,10 @@ class BuiltinStatusTests(TestCase):
 
 
 class CompletionServiceTests(TestCase):
+    """The optional strict rules (20-minute wait, status checked against the facts) switched on."""
+
     def setUp(self):
-        self.site = configure_site()
+        self.site = configure_site(absence_wait_minutes=20, strict_status_rules=True)
         self.ins, _code = make_instructor()
         self.room = make_room(self.ins)  # Saturdays 10:00 Tehran
         self.bbb = FakeBBB()
@@ -195,6 +199,99 @@ class CompletionServiceTests(TestCase):
         self.assertEqual((s.status, s.outcome), ("ended", "held"))
 
 
+class InstructorDecidesTests(TestCase):
+    """Default settings: no waiting time, no automatic status, the instructor's choice is final."""
+
+    def setUp(self):
+        self.site = configure_site()
+        self.ins, _code = make_instructor()
+        self.room = make_room(self.ins)
+        self.bbb = FakeBBB()
+        self.held = CompletionReason.builtin("held")
+        self.absent = CompletionReason.builtin("student_absent")
+        services.request_join(self.room, "MODERATOR", "I", f"ins-{self.ins.pk}", now=local(2026, 11, 21, 10, 0), client=self.bbb, site=self.site)
+        self.session = Session.objects.get()
+
+    def test_defaults_have_no_waiting_time(self):
+        self.assertEqual((self.site.absence_wait_minutes, self.site.strict_status_rules), (0, False))
+        self.assertIsNone(services.absence_earliest(self.session, self.site))
+
+    def test_instructor_can_record_absence_one_minute_after_start(self):
+        services.instructor_complete(self.session, self.absent, "I", self.site, local(2026, 11, 21, 10, 1), client=self.bbb)
+        self.session.refresh_from_db()
+        self.assertEqual((self.session.status, self.session.outcome, self.session.completion_by), ("ended", "no_show_student", "I"))
+
+    def test_instructor_can_close_early_as_held_whatever_the_minutes(self):
+        services.request_join(self.room, "VIEWER", "S", "stu", now=local(2026, 11, 21, 10, 2), client=self.bbb, site=self.site)
+        self.session.refresh_from_db()
+        services.instructor_complete(self.session, self.held, "I", self.site, local(2026, 11, 21, 10, 4), client=self.bbb)
+        self.session.refresh_from_db()
+        self.assertEqual((self.session.outcome, self.session.completion.code), ("held", "held"))
+        self.assertEqual(Room.objects.with_usage().get(pk=self.room.pk).used, 1)
+
+    def test_instructor_can_choose_held_or_absent_even_if_facts_disagree(self):
+        # nobody else joined, yet the instructor says it was held (e.g. the student used another link / phone call)
+        services.instructor_complete(self.session, self.held, "I", self.site, local(2026, 11, 21, 10, 5), client=self.bbb)
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.outcome, "held")
+
+    def test_nothing_is_recorded_automatically(self):
+        services.finalize_session(self.session, local(2026, 11, 21, 11, 0), self.site)
+        self.session.refresh_from_db()
+        self.assertIsNone(self.session.completion_id)
+        self.assertTrue(self.session.awaiting_completion)
+        self.assertEqual(services.autocomplete_pending(self.site, local(2026, 11, 22, 12, 0)), 0)
+        self.assertEqual(list(services.pending_completion(room=self.room, now=local(2026, 11, 21, 12, 0))), [self.session])
+
+    def test_switching_the_waiting_time_on_restores_the_automatic_status(self):
+        self.site.absence_wait_minutes = 20
+        self.site.save()
+        services.finalize_session(self.session, local(2026, 11, 21, 10, 30), self.site)
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.completion.code, "student_absent")
+
+
+class CancelTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.site = configure_site()
+        self.coord = make_user()
+        self.ins, _code = make_instructor()
+        self.room = make_room(self.ins)
+        self.action = reverse("room_action", args=[self.room.pk])
+        self.client.force_login(self.coord)
+
+    def test_cancel_is_gray_skipped_and_free(self):
+        start = local(2026, 11, 28, 10, 0)
+        self.client.post(self.action, {"action": "cancel", "start": start.isoformat()})
+        s = Session.objects.get(room=self.room, scheduled_start=start)
+        self.assertEqual((s.status, s.outcome, s.completion.code, s.completion_tone), ("skipped", "skipped", "cancelled", "gray"))
+        self.assertEqual(Room.objects.with_usage().get(pk=self.room.pk).used, 0)
+        from stp.models import AuditLog
+
+        self.assertTrue(AuditLog.objects.filter(action="room.cancel").exists())
+
+    def test_absent_form_cannot_be_used_to_cancel_and_the_two_are_counted_separately(self):
+        cancelled = CompletionReason.builtin("cancelled")
+        a, b = local(2026, 11, 28, 10, 0), local(2026, 12, 5, 10, 0)
+        self.client.post(self.action, {"action": "skip", "start": a.isoformat(), "reason": cancelled.pk})  # falls back to "absent with notice"
+        self.client.post(self.action, {"action": "cancel", "start": b.isoformat()})
+        self.assertEqual(Session.objects.get(scheduled_start=a).completion.code, "prior_notice")
+        self.assertEqual(Session.objects.get(scheduled_start=b).completion.code, "cancelled")
+        data = reports.instructor_summary(self.site)
+        row = dict(zip([str(h) for h in data["headers"]], data["rows"][0]))
+        self.assertEqual((row["Absent with notice (skipped)"], row["Class cancelled"]), (1, 1))
+        prog = reports.room_progress(self.site, now=local(2026, 11, 22, 0, 0))["rows"][0]
+        self.assertEqual(prog[6:9], [0, 1, 1])
+
+    def test_room_page_has_both_buttons_and_new_settings(self):
+        page = self.client.get(reverse("room_detail", args=[self.room.pk]))
+        self.assertContains(page, "Absent with notice (skip)")
+        self.assertContains(page, "Cancel class")
+        self.client.force_login(make_user("boss", User.Role.ADMIN))
+        self.assertContains(self.client.get(reverse("settings")), "Check the instructor")
+
+
 class WaitingRoomTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -251,7 +348,7 @@ class WaitingRoomTests(TestCase):
 class CompletionViewTests(TestCase):
     def setUp(self):
         cache.clear()
-        self.site = configure_site()
+        self.site = configure_site(absence_wait_minutes=20, strict_status_rules=True)
         self.ins, self.code = make_instructor()
         self.room = make_room(self.ins)
         self.bbb = FakeBBB()

@@ -1680,3 +1680,31 @@ msgid ""
 msgstr ""
 "دانشجو هنوز وارد نشده است. اگر کسی نیامد، از ساعت %(t)s می‌توانید غیبت "
 "دانشجو را ثبت کنید."
+
+# --- cancel vs absent, instructor decides ---
+msgid "0 = the instructor decides: a class can be closed as a student absence at any time and nothing is recorded automatically. Above 0: an absence can only be recorded this long after the scheduled start, and a class the instructor closed without choosing is recorded as a student absence automatically once the time has passed."
+msgstr "۰ = تصمیم با مدرس است: کلاس را می‌توان در هر زمان به‌عنوان غیبت دانشجو بست و هیچ وضعیتی خودکار ثبت نمی‌شود. بیشتر از ۰: غیبت فقط پس از این مدت از زمان شروع قابل ثبت است و کلاسی که مدرس بدون انتخاب وضعیت بسته باشد پس از گذشت این زمان خودکار به‌عنوان غیبت دانشجو ثبت می‌شود."
+
+msgid "Cancel class"
+msgstr "لغو کلاس"
+
+msgid "Cancel this class? It will be shown in gray and will not use up the quota."
+msgstr "این کلاس لغو شود؟ با رنگ خاکستری نمایش داده می‌شود و از سهمیه کم نمی‌شود."
+
+msgid "Check the instructor's final status against the facts"
+msgstr "وضعیت نهایی مدرس با واقعیت‌های جلسه بررسی شود"
+
+msgid "Class cancelled"
+msgstr "کلاس لغو شد"
+
+msgid "Off = the instructor's choice is final. On = a class can only be recorded as held if both people joined for at least the minimum minutes, and as a student absence only if the student never joined."
+msgstr "خاموش = انتخاب مدرس نهایی است. روشن = کلاس فقط وقتی برگزارشده ثبت می‌شود که هر دو نفر دست‌کم حداقل دقیقهٔ مجاز حضور داشته باشند، و غیبت دانشجو فقط وقتی که دانشجو اصلاً وارد نشده باشد."
+
+msgid "Period figures use the date range above; used and remaining are cumulative. Green = class held, orange = student absent, red = absent with prior notice, gray = class cancelled."
+msgstr "ارقام دوره بر اساس بازهٔ تاریخ بالا هستند؛ مصرف‌شده و باقی‌مانده تجمعی‌اند. سبز = کلاس برگزار شد، نارنجی = غیبت دانشجو، قرمز = غیبت با اطلاع قبلی، خاکستری = کلاس لغو شد."
+
+msgid "That session cannot be cancelled."
+msgstr "این جلسه قابل لغو نیست."
+
+msgid "The class was cancelled (gray). It does not use up the quota."
+msgstr "کلاس لغو شد (خاکستری) و از سهمیه کم نمی‌شود."

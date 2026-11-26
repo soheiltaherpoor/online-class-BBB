@@ -227,7 +227,7 @@ def room_detail(request, pk):
         "running": room.sessions.filter(status=Session.Status.RUNNING).first(),
         "recordings": room.recordings.all()[:10],
         "reasons": CompletionReason.objects.filter(is_active=True),
-        "skip_reasons": list(CompletionReason.objects.filter(is_active=True, is_skip=True)),
+        "skip_reasons": list(CompletionReason.objects.filter(is_active=True, is_skip=True).exclude(code=CompletionReason.CANCELLED)),
         "progress_link": f"{site.base_url}{room.progress_path()}" if room.progress_token else "",
     }
     return render(request, "stp/panel/room_detail.html", ctx)
@@ -280,12 +280,20 @@ def room_action(request, pk):
         try:
             start = datetime.fromisoformat(request.POST.get("start", ""))
             rid = request.POST.get("reason", "")
-            reason = CompletionReason.objects.filter(pk=int(rid), is_active=True, is_skip=True).first() if rid.isdigit() else None
+            reason = CompletionReason.objects.filter(pk=int(rid), is_active=True, is_skip=True).exclude(code=CompletionReason.CANCELLED).first() if rid.isdigit() else None
             services.skip_occurrence(room, start, reason=reason, by=request.user.username, now=now)
             services.audit(request.user, "room.skip", target=str(room), detail=fmt_dt(start, site))
             messages.success(request, _("Marked as absent with prior notice. The session is skipped (red) and does not use up the quota."))
         except Exception:
             messages.error(request, _("That session cannot be skipped."))
+    elif action == "cancel":
+        try:
+            start = datetime.fromisoformat(request.POST.get("start", ""))
+            services.skip_occurrence(room, start, reason=CompletionReason.builtin(CompletionReason.CANCELLED), by=request.user.username, now=now)
+            services.audit(request.user, "room.cancel", target=str(room), detail=fmt_dt(start, site))
+            messages.success(request, _("The class was cancelled (gray). It does not use up the quota."))
+        except Exception:
+            messages.error(request, _("That session cannot be cancelled."))
     elif action == "set_completion":
         sid, rid = request.POST.get("session", ""), request.POST.get("reason", "")
         session = room.sessions.filter(pk=int(sid)).first() if sid.isdigit() else None

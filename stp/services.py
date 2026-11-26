@@ -336,6 +336,8 @@ def apply_completion(session: Session, reason: CompletionReason, by: str, now: d
 
 def _auto_complete(session: Session, site: SiteSettings, now: datetime) -> bool:
     """Student never came and the instructor waited long enough: record the orange status automatically."""
+    if site.absence_wait_minutes <= 0:  # the instructor decides; nothing is recorded automatically
+        return False
     if session.completion_id or session.completion_label or session.outcome != Session.Outcome.NO_SHOW_STUDENT:
         return False
     if not session.instructor_joined_at:
@@ -350,6 +352,8 @@ def autocomplete_pending(site: SiteSettings, now: datetime | None = None) -> int
     """Scheduler job: finish the status of absent-student classes whose waiting time has passed."""
     now = now or timezone.now()
     n = 0
+    if site.absence_wait_minutes <= 0:
+        return 0
     pending = Session.objects.filter(
         status=Session.Status.ENDED, outcome=Session.Outcome.NO_SHOW_STUDENT, completion__isnull=True,
         completion_label="", instructor_joined_at__isnull=False,
@@ -378,8 +382,10 @@ def instructor_reasons():
     return CompletionReason.objects.filter(is_active=True, instructor_selectable=True, is_skip=False)
 
 
-def absence_earliest(session: Session, site: SiteSettings) -> datetime:
-    """When the instructor may record a student absence for this class."""
+def absence_earliest(session: Session, site: SiteSettings) -> datetime | None:
+    """When the instructor may record a student absence for this class (None = any time)."""
+    if site.absence_wait_minutes <= 0:
+        return None
     return session.scheduled_start + timedelta(minutes=site.absence_wait_minutes)
 
 
@@ -395,12 +401,12 @@ def instructor_complete(session: Session, reason: CompletionReason, instructor_n
         raise CompletionError(_("This status cannot be chosen."))
     student_came = session.student_joined_at is not None
     if reason.code == CompletionReason.STUDENT_ABSENT:
-        if student_came:
-            raise CompletionError(_("The student joined this class, so it cannot be recorded as an absence."))
-        earliest = absence_earliest(session, site)
-        if now < earliest:
+        earliest = absence_earliest(session, site)  # only when the optional waiting time is switched on
+        if earliest is not None and now < earliest:
             raise CompletionError(_("Please wait for the student until %(time)s before ending the class.") % {"time": fmt_time(earliest, site)})
-    if reason.counts_as_held:
+        if site.strict_status_rules and student_came:
+            raise CompletionError(_("The student joined this class, so it cannot be recorded as an absence."))
+    if site.strict_status_rules and reason.counts_as_held:
         if not student_came or not session.instructor_joined_at:
             raise CompletionError(_("The student has not joined this class. After waiting, record it as a student absence."))
         if session.status == Session.Status.RUNNING:

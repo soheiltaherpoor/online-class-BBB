@@ -19,11 +19,12 @@ Built for a language institute; English and Persian (RTL, optional Jalali calend
 * The link opens **10 minutes before start** and closes **10 minutes after the scheduled end** (Admin-only setting). The meeting is created on the first join and the page shows a countdown while closed.
 * A "time up" notice is posted in the room chat when class time ends (before the grace period expires); BBB's own `duration` is set so the meeting is closed by BBB too. The scheduler also force-ends overdue meetings.
 * **Waiting room:** when *Students wait until the instructor has joined* is on (Settings, default on), a student who opens the link early sees "Waiting for your teacher" and enters automatically once the instructor is in. Nothing is started on BBB before the instructor joins.
-* **Class status (final result of every class):** when the instructor presses **End class**, they choose how it ended. Coordinators can change any status afterwards; instructors cannot.
-  * 🟢 **Class held**: needs instructor and student together for at least `min_held_minutes`. Uses one session.
-  * 🟠 **Class not held due to student absence**: the instructor must wait (default **20 minutes**, Settings) for a student who never joined. If the instructor just closes the class, the system records this status automatically once the wait is over. Does not use a session.
-  * 🔴 **Absent with prior notice**: the coordinator skips the upcoming slot on the room page; the class never starts and no session is used.
-  * Admins add their own statuses (name, Persian name, colour, counts as held, selectable by the instructor) under *Settings → Class statuses*. Built-in statuses cannot be deleted. Deleting a custom one keeps its name and colour on past classes.
+* **Class status (final result of every class) - the instructor decides:** the instructor can close a class at any moment with **End class** and chooses how it ended. Coordinators can change any status afterwards; instructors cannot.
+  * 🟢 **Class held**: uses one session.
+  * 🟠 **Class not held due to student absence**: does not use a session. Allowed at any time (a student may be late because of an internet outage; the instructor judges).
+  * 🔴 **Absent with prior notice** and ⚪ **Class cancelled**: two separate buttons for the coordinator on the room page (upcoming sessions). Both skip the slot and never use a session; they are counted in separate report columns.
+  * Optional rules in *Settings → Class access window* (both **off** by default): *Wait for an absent student (minutes)* - above 0 an absence can only be recorded after that time and a class closed without a choice is recorded orange automatically; *Check the instructor's final status against the facts* - held needs both people joined for `min_held_minutes`, absence needs a student who never joined.
+  * Admins add their own statuses under *Settings → Class statuses*. Built-in statuses cannot be deleted. Deleting a custom one keeps its name and colour on past classes.
 * **Student progress link:** on the room page a coordinator can create a read-only link `/p/<token>` (progress and class history, no phone number or recordings, `noindex`). Switching it off closes it.
 * **Session counting:** a session is *held* when the instructor and student were together for at least `min_held_minutes` (default 10). No-shows and too-short sessions do not use the quota. Coordinators can skip a slot, add extra/make-up sessions and apply ± corrections (each logged).
 * When the quota is used up the room refuses new sessions until a coordinator raises the number of sessions.
@@ -69,7 +70,7 @@ If Docker Hub is blocked from your server, set `REGISTRY` in `.env` to a mirror 
 
 ### Upgrading
 
-Run `docker compose exec web python manage.py migrate` (migration `0003` adds the class statuses and back-fills history: held → green, student no-show → orange, skipped → red). Then `python manage.py makemigrations --check` should report no changes.
+Run `docker compose exec web python manage.py migrate` (migrations `0003` and `0004` add the class statuses and back-fill history (held → green, student no-show → orange, skipped → red), add the gray *Class cancelled* status and switch the 20-minute rule off). Then `python manage.py makemigrations --check` should report no changes.
 
 ### Important: BBB must reach the panel
 

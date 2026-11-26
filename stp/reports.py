@@ -89,7 +89,8 @@ def instructor_summary(site, date_from=None, date_to=None, instructor=None):
             student_absent=Count("pk", filter=Q(outcome=O.NO_SHOW_STUDENT)),
             instructor_absent=Count("pk", filter=Q(outcome=O.NO_SHOW_INSTRUCTOR)),
             nobody=Count("pk", filter=Q(outcome=O.NO_SHOW_BOTH)),
-            skipped=Count("pk", filter=Q(outcome=O.SKIPPED)),
+            skipped=Count("pk", filter=Q(outcome=O.SKIPPED) & ~Q(completion__code="cancelled")),
+            cancelled=Count("pk", filter=Q(outcome=O.SKIPPED, completion__code="cancelled")),
             other=Count("pk", filter=Q(outcome=O.NOT_HELD)),
             awaiting=Count(
                 "pk",
@@ -111,18 +112,18 @@ def instructor_summary(site, date_from=None, date_to=None, instructor=None):
         s = stats.get(ins.name, {})
         seen.add(ins.name)
         rows.append([
-            ins.name, len(active), s.get("held", 0), used, remaining, s.get("skipped", 0), s.get("student_absent", 0),
+            ins.name, len(active), s.get("held", 0), used, remaining, s.get("skipped", 0), s.get("cancelled", 0), s.get("student_absent", 0),
             s.get("instructor_absent", 0), s.get("nobody", 0), s.get("incomplete", 0), s.get("other", 0), s.get("awaiting", 0),
             round((s.get("minutes") or 0) / 60, 1),
         ])
     for name, s in stats.items():  # instructors that were deleted but still have history
         if name not in seen and not instructor:
-            rows.append([f"{name} ({_('deleted')})", 0, s["held"], "", "", s["skipped"], s["student_absent"], s["instructor_absent"], s["nobody"], s["incomplete"], s["other"], s["awaiting"], round((s["minutes"] or 0) / 60, 1)])
+            rows.append([f"{name} ({_('deleted')})", 0, s["held"], "", "", s["skipped"], s["cancelled"], s["student_absent"], s["instructor_absent"], s["nobody"], s["incomplete"], s["other"], s["awaiting"], round((s["minutes"] or 0) / 60, 1)])
     headers = [_("Instructor"), _("Active rooms"), Tone(_("Held in period"), "green"), _("Used (all time)"), _("Remaining (active rooms)"),
-               Tone(_("Absent with notice (skipped)"), "red"), Tone(_("Student absent"), "orange"), _("Instructor absent"), _("Nobody joined"),
+               Tone(_("Absent with notice (skipped)"), "red"), Tone(_("Class cancelled"), "gray"), Tone(_("Student absent"), "orange"), _("Instructor absent"), _("Nobody joined"),
                _("Ended too early"), _("Other not held"), _("Awaiting status"), _("Hours taught")]
     return {"title": _("Instructor summary"), "headers": headers, "rows": rows,
-            "note": _("Period figures use the date range above; used and remaining are cumulative. Green = class held, orange = student absent without notice, red = absent with prior notice.")}
+            "note": _("Period figures use the date range above; used and remaining are cumulative. Green = class held, orange = student absent, red = absent with prior notice, gray = class cancelled.")}
 
 
 def room_progress(site, instructor=None, state=None, now=None):
@@ -130,7 +131,8 @@ def room_progress(site, instructor=None, state=None, now=None):
     counts = {
         row["room_id"]: row
         for row in Session.objects.filter(room__isnull=False).values("room_id").annotate(
-            absent=Count("pk", filter=Q(outcome=O.NO_SHOW_STUDENT)), notice=Count("pk", filter=Q(outcome=O.SKIPPED))
+            absent=Count("pk", filter=Q(outcome=O.NO_SHOW_STUDENT)), notice=Count("pk", filter=Q(outcome=O.SKIPPED) & ~Q(completion__code="cancelled")),
+            cancelled=Count("pk", filter=Q(outcome=O.SKIPPED, completion__code="cancelled")),
         )
     }
     qs = Room.objects.with_usage().select_related("instructor")
@@ -144,9 +146,9 @@ def room_progress(site, instructor=None, state=None, now=None):
         nxt = services.next_opening(r, now, site) if st == "active" else None
         end = services.estimated_end(r, site, r.remaining, now) if st == "active" else None
         rows.append([r.instructor.name, r.student_name, r.student_mobile, r.sessions_total, r.used, max(0, r.remaining),
-                     counts.get(r.pk, {}).get("absent", 0), counts.get(r.pk, {}).get("notice", 0), fmt_dt(nxt, site), fmt_date(end, site), dict(STATE_LABELS)[st]])
+                     counts.get(r.pk, {}).get("absent", 0), counts.get(r.pk, {}).get("notice", 0), counts.get(r.pk, {}).get("cancelled", 0), fmt_dt(nxt, site), fmt_date(end, site), dict(STATE_LABELS)[st]])
     headers = [_("Instructor"), _("Student"), _("Mobile"), _("Total"), _("Used"), _("Remaining"),
-               Tone(_("Absent"), "orange"), Tone(_("Absent with notice"), "red"), _("Next session"), _("Estimated last session"), _("Status")]
+               Tone(_("Absent"), "orange"), Tone(_("Absent with notice"), "red"), Tone(_("Class cancelled"), "gray"), _("Next session"), _("Estimated last session"), _("Status")]
     return {"title": _("Room progress"), "headers": headers, "rows": rows,
             "note": _("The estimated last session assumes no holidays or reschedules.")}
 

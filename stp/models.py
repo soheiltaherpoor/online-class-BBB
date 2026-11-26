@@ -106,8 +106,16 @@ class SiteSettings(models.Model):
     )
     absence_wait_minutes = models.PositiveSmallIntegerField(
         _("Wait for an absent student (minutes)"),
-        default=20,
-        help_text=_("The instructor waits this long after the scheduled start before the class can be recorded as a student absence."),
+        default=0,
+        help_text=_("0 = the instructor decides: a class can be closed as a student absence at any time and nothing is recorded automatically. "
+                    "Above 0: an absence can only be recorded this long after the scheduled start, and a class the instructor "
+                    "closed without choosing is recorded as a student absence automatically once the time has passed."),
+    )
+    strict_status_rules = models.BooleanField(
+        _("Check the instructor's final status against the facts"),
+        default=False,
+        help_text=_("Off = the instructor's choice is final. On = a class can only be recorded as held if both people joined for at "
+                    "least the minimum minutes, and as a student absence only if the student never joined."),
     )
     students_wait_for_instructor = models.BooleanField(
         _("Students wait until the instructor has joined"),
@@ -351,6 +359,7 @@ class CompletionReason(models.Model):
     HELD = "held"
     STUDENT_ABSENT = "student_absent"
     PRIOR_NOTICE = "prior_notice"
+    CANCELLED = "cancelled"
     # Built-in statuses: code -> default field values. Their behaviour cannot be switched off in the settings.
     BUILTIN = {
         HELD: dict(name="Class held", name_fa="کلاس برگزار شد", color="green", counts_as_held=True,
@@ -359,6 +368,8 @@ class CompletionReason(models.Model):
                              counts_as_held=False, instructor_selectable=True, is_skip=False, position=20),
         PRIOR_NOTICE: dict(name="Absent with prior notice", name_fa="غیبت با اطلاع قبلی", color="red",
                            counts_as_held=False, instructor_selectable=False, is_skip=True, position=30),
+        CANCELLED: dict(name="Class cancelled", name_fa="کلاس لغو شد", color="gray",
+                        counts_as_held=False, instructor_selectable=False, is_skip=True, position=40),
     }
 
     code = models.CharField(max_length=30, unique=True, null=True, blank=True, editable=False)
