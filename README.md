@@ -18,10 +18,17 @@ Built for a language institute; English and Persian (RTL, optional Jalali calend
 * One room per student, with: enabled flag, student name/mobile, description, number of sessions, start date, weekday(s), time, duration (default 60), frequency (daily/weekly/monthly, repeat every N), recording (default on).
 * The link opens **10 minutes before start** and closes **10 minutes after the scheduled end** (Admin-only setting). The meeting is created on the first join and the page shows a countdown while closed.
 * A "time up" notice is posted in the room chat when class time ends (before the grace period expires); BBB's own `duration` is set so the meeting is closed by BBB too. The scheduler also force-ends overdue meetings.
+* **Waiting room:** when *Students wait until the instructor has joined* is on (Settings, default on), a student who opens the link early sees "Waiting for your teacher" and enters automatically once the instructor is in. Nothing is started on BBB before the instructor joins.
+* **Class status (final result of every class):** when the instructor presses **End class**, they choose how it ended. Coordinators can change any status afterwards; instructors cannot.
+  * 🟢 **Class held**: needs instructor and student together for at least `min_held_minutes`. Uses one session.
+  * 🟠 **Class not held due to student absence**: the instructor must wait (default **20 minutes**, Settings) for a student who never joined. If the instructor just closes the class, the system records this status automatically once the wait is over. Does not use a session.
+  * 🔴 **Absent with prior notice**: the coordinator skips the upcoming slot on the room page; the class never starts and no session is used.
+  * Admins add their own statuses (name, Persian name, colour, counts as held, selectable by the instructor) under *Settings → Class statuses*. Built-in statuses cannot be deleted. Deleting a custom one keeps its name and colour on past classes.
+* **Student progress link:** on the room page a coordinator can create a read-only link `/p/<token>` (progress and class history, no phone number or recordings, `noindex`). Switching it off closes it.
 * **Session counting:** a session is *held* when the instructor and student were together for at least `min_held_minutes` (default 10). No-shows and too-short sessions do not use the quota. Coordinators can skip a slot, add extra/make-up sessions and apply ± corrections (each logged).
 * When the quota is used up the room refuses new sessions until a coordinator raises the number of sessions.
 * **Recordings** are listed only in the panel (Admin/Coordinator). *Publishing* a recording creates a public share link `/r/<token>` (expires after N days, default 30). Recordings are deleted from BBB after N days (default 60); finished rooms can be removed automatically too. Session history and report numbers survive deletion.
-* **Reports** (Admin/Coordinator, CSV + XLSX export): per-instructor summary (rooms, held, used, remaining, hours), room progress, renewals due, attendance, weekly timetable, recordings.
+* **Reports** (Admin/Coordinator, CSV + XLSX export): per-instructor summary (held, absent with notice, student absent, awaiting status, hours), room progress, renewals due, attendance (with status, who set it, note), **instructor payout** (held classes and hours per instructor per month, minutes capped at the planned duration), weekly timetable, recordings. Colours follow the class status.
 
 ## Install (Docker Compose)
 
@@ -50,7 +57,19 @@ backend stp
     http-request set-header X-Forwarded-Proto https
 ```
 
-Use an `https://` `PUBLIC_URL` so secure cookies and HSTS-style settings are enabled.
+Use an `https://` `PUBLIC_URL` so secure cookies and HSTS are enabled. `HSTS_SECONDS` (default 30 days; `0` turns it off) controls the header. Raise it only after HTTPS works everywhere.
+
+### Docker registry mirror
+
+If Docker Hub is blocked from your server, set `REGISTRY` in `.env` to a mirror prefix **ending with a slash**, for example `REGISTRY=docker.arvancloud.ir/library/`, then `docker compose build --pull && docker compose up -d`. Leave it empty to use Docker Hub.
+
+### Health check
+
+`/healthz` answers before host validation, so the container health check (`127.0.0.1`) works even when `ALLOWED_HOSTS` lists only your domain. It checks the database and nothing else.
+
+### Upgrading
+
+Run `docker compose exec web python manage.py migrate` (migration `0003` adds the class statuses and back-fills history: held → green, student no-show → orange, skipped → red). Then `python manage.py makemigrations --check` should report no changes.
 
 ### Important: BBB must reach the panel
 

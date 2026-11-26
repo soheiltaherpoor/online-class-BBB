@@ -4,6 +4,7 @@ x-app: &app
   build:
     context: .
     args:
+      REGISTRY: ${REGISTRY:-}
       PIP_INDEX_URL: ${PIP_INDEX_URL:-}
   image: stp-online-class-bbb:latest
   env_file: .env
@@ -19,7 +20,7 @@ x-app: &app
 
 services:
   db:
-    image: postgres:16-alpine
+    image: ${REGISTRY:-}postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-stp}

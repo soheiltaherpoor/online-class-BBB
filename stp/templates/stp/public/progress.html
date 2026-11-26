@@ -1,0 +1,31 @@
+{% extends "stp/base.html" %}{% load i18n stp_tags %}
+{% block title %}{{ room.student_name }} · {{ site.title }}{% endblock %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ room.student_name }}</h1>
+  <p class="muted">{% trans "Instructor" %}: {{ room.instructor.name }}</p>
+  <h2>{% trans "Course progress" %}</h2>
+  <progress max="{{ room.sessions_total }}" value="{{ room.used }}"></progress>
+  <div class="grid g4 mt">
+    <div class="stat"><b>{% num room.used %}</b><span>{% trans "Sessions used" %}</span></div>
+    <div class="stat"><b>{% num remaining %}</b><span>{% trans "Remaining" %}</span></div>
+    <div class="stat"><b>{% num room.sessions_total %}</b><span>{% trans "Total" %}</span></div>
+  </div>
+</div>
+{% if upcoming %}
+<div class="card"><h2>{% trans "Upcoming sessions" %}</h2>
+  {% for s in upcoming %}<div class="row">{% dt s %}</div>{% endfor %}
+</div>
+{% endif %}
+<div class="card tw"><h2>{% trans "Class history" %}</h2>
+  <table>
+    <tr><th>{% trans "Date" %}</th><th>{% trans "Class status" %}</th><th>{% trans "Minutes" %}</th></tr>
+    {% for s in history %}
+    <tr><td>{% dt s.scheduled_start %}</td>
+      <td>{% if s.completion_text %}<span class="badge {{ s.completion_tone }}">{{ s.completion_text }}</span>{% else %}<span class="badge {{ s.display_tone }}">{% if s.outcome %}{{ s.get_outcome_display }}{% else %}{{ s.get_status_display }}{% endif %}</span>{% endif %}</td>
+      <td>{% if s.outcome == "held" and s.actual_minutes is not None %}{% num s.actual_minutes %}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">—</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

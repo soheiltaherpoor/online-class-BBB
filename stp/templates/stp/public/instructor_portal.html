@@ -3,6 +3,16 @@
 {% block nav %}<span class="spacer"></span><form method="post" action="{% url 'instructor_logout' %}">{% csrf_token %}<button class="ghost sm" type="submit">{% trans "Sign out" %}</button></form>{% endblock %}
 {% block content %}
 <h1>{% trans "My classes" %} — {{ instructor.name }}</h1>
+{% if pending %}
+<div class="card">
+  <h2>{% trans "Classes waiting for a final status" %}</h2>
+  {% for s in pending %}<div class="row"><span>{% dt s.scheduled_start %} · {{ s.student_name }}</span><span class="spacer"></span><a class="btn sm" href="{{ s.room.link_path }}">{% trans "Record status" %}</a></div>{% endfor %}
+</div>
+{% endif %}
+<div class="card">
+  <h2>{% trans "This month" %}</h2>
+  <p>{% trans "Classes held" %}: <b>{% num month.held %}</b> · {% trans "Hours" %}: <b>{% num month.hours %}</b></p>
+</div>
 <div class="card tw">
 {% if rows %}
 <table>

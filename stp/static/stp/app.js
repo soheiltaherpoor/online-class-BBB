@@ -27,6 +27,22 @@
       else { src.select && src.select(); document.execCommand('copy'); done(); }
     });
   });
+  // Student waiting page: poll until the instructor has joined, then submit the join form.
+  document.querySelectorAll('[data-wait-url]').forEach(function (box) {
+    var url = box.getAttribute('data-wait-url');
+    var form = document.getElementById(box.getAttribute('data-wait-form'));
+    function check() {
+      fetch(url, { cache: 'no-store', credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.ready) { if (form) form.submit(); return; }
+          if (d.status !== 'open') { window.location.reload(); return; }
+          setTimeout(check, 5000);
+        })
+        .catch(function () { setTimeout(check, 8000); });
+    }
+    setTimeout(check, 3000);
+  });
   // Confirm dangerous forms: <form data-confirm="text">
   document.querySelectorAll('form[data-confirm]').forEach(function (f) {
     f.addEventListener('submit', function (e) { if (!window.confirm(f.getAttribute('data-confirm'))) e.preventDefault(); });

@@ -1434,3 +1434,249 @@ msgid ""
 msgstr ""
 "%(missing_codes)s مدرس هنوز کد دسترسی قابل نمایش ندارند (کدهای آن‌ها پیش از "
 "امکان نمایش کد ساخته شده است)."
+
+# --- class statuses, waiting room, progress link, payout report ---
+#, python-format
+msgid "A class counts as held after at least %(n)s minutes together."
+msgstr "کلاس پس از دست‌کم %(n)s دقیقه حضور مشترک برگزارشده حساب می‌شود."
+
+msgid "A skip status cannot count as a held session."
+msgstr "وضعیت ردکردن کلاس نمی‌تواند به‌عنوان جلسهٔ برگزارشده شمرده شود."
+
+msgid "Absent"
+msgstr "غایب"
+
+msgid "Absent with notice"
+msgstr "غیبت با اطلاع قبلی"
+
+msgid "Absent with notice (skip)"
+msgstr "غیبت با اطلاع قبلی (رد کلاس)"
+
+msgid "Absent with notice (skipped)"
+msgstr "غیبت با اطلاع قبلی (ردشده)"
+
+msgid "Anyone with this link can see the course progress and class history (no phone number, no recordings)."
+msgstr "هر کسی که این پیوند را داشته باشد می‌تواند پیشرفت دوره و تاریخچهٔ کلاس‌ها را ببیند (بدون شماره تماس و بدون ضبط‌ها)."
+
+msgid "Awaiting status"
+msgstr "در انتظار وضعیت"
+
+msgid "Built-in statuses cannot be deleted."
+msgstr "وضعیت‌های پیش‌فرض سیستم قابل حذف نیستند."
+
+msgid "Change status"
+msgstr "تغییر وضعیت"
+
+msgid "Choose how the class ended."
+msgstr "نحوهٔ پایان کلاس را انتخاب کنید."
+
+msgid "Choose the final status of this class. Only a coordinator can change it afterwards."
+msgstr "وضعیت نهایی این کلاس را انتخاب کنید. پس از آن فقط هماهنگ‌کننده می‌تواند آن را تغییر دهد."
+
+msgid "Class history"
+msgstr "تاریخچهٔ کلاس‌ها"
+
+msgid "Class status"
+msgstr "وضعیت کلاس"
+
+msgid "Class statuses"
+msgstr "وضعیت‌های کلاس"
+
+msgid "Classes held"
+msgstr "کلاس‌های برگزارشده"
+
+msgid "Classes waiting for a final status"
+msgstr "کلاس‌های در انتظار وضعیت نهایی"
+
+msgid "Color"
+msgstr "رنگ"
+
+msgid "Coordinator skip (no class takes place)"
+msgstr "رد کلاس توسط هماهنگ‌کننده (کلاسی برگزار نمی‌شود)"
+
+msgid "Counts as a held session"
+msgstr "به‌عنوان جلسهٔ برگزارشده شمرده شود"
+
+msgid "Course progress"
+msgstr "پیشرفت دوره"
+
+msgid "Create a read-only page where the student can follow their progress."
+msgstr "صفحهٔ فقط‌خواندنی بسازید تا دانشجو پیشرفت خود را دنبال کند."
+
+msgid "Create progress link"
+msgstr "ساخت پیوند پیشرفت"
+
+msgid "Delete class status"
+msgstr "حذف وضعیت کلاس"
+
+#, python-format
+msgid "Delete the status %(name)s? Classes that already use it keep its name and colour in the reports."
+msgstr "وضعیت %(name)s حذف شود؟ کلاس‌هایی که از آن استفاده کرده‌اند نام و رنگ آن را در گزارش‌ها نگه می‌دارند."
+
+msgid "End class"
+msgstr "پایان کلاس"
+
+msgid "Gray"
+msgstr "خاکستری"
+
+msgid "Green"
+msgstr "سبز"
+
+msgid "Hours"
+msgstr "ساعت"
+
+msgid "How did the class end?"
+msgstr "کلاس چگونه پایان یافت؟"
+
+msgid "Instructor payout (monthly)"
+msgstr "حق‌التدریس مدرسان (ماهانه)"
+
+msgid "Manage class statuses"
+msgstr "مدیریت وضعیت‌های کلاس"
+
+msgid "Marked as absent with prior notice. The session is skipped (red) and does not use up the quota."
+msgstr "به‌عنوان غیبت با اطلاع قبلی ثبت شد. جلسه رد می‌شود (قرمز) و از سهمیه کم نمی‌شود."
+
+msgid "Month"
+msgstr "ماه"
+
+msgid "Name (Persian)"
+msgstr "نام (فارسی)"
+
+msgid "New class status"
+msgstr "وضعیت جدید کلاس"
+
+msgid "Not held"
+msgstr "برگزار نشده"
+
+msgid "Only classes with the green status (held) are counted. Minutes are the time instructor and student were together, never more than the planned duration."
+msgstr "فقط کلاس‌های با وضعیت سبز (برگزارشده) حساب می‌شوند. دقیقه‌ها مدت حضور مشترک مدرس و دانشجو است و هرگز بیشتر از مدت برنامه‌ریزی‌شده نیست."
+
+msgid "Orange"
+msgstr "نارنجی"
+
+msgid "Order"
+msgstr "ترتیب"
+
+msgid "Other not held"
+msgstr "سایر برگزار نشده"
+
+msgid "Period figures use the date range above; used and remaining are cumulative. Green = class held, orange = student absent without notice, red = absent with prior notice."
+msgstr "ارقام دوره بر اساس بازهٔ تاریخ بالا هستند؛ مصرف‌شده و باقی‌مانده تجمعی‌اند. سبز = کلاس برگزار شد، نارنجی = غیبت دانشجو بدون اطلاع، قرمز = غیبت با اطلاع قبلی."
+
+msgid "Please sign in as the instructor first."
+msgstr "ابتدا به‌عنوان مدرس وارد شوید."
+
+#, python-format
+msgid "Please wait for the student until %(time)s before ending the class."
+msgstr "لطفاً تا ساعت %(time)s منتظر دانشجو بمانید و سپس کلاس را پایان دهید."
+
+msgid "Record status"
+msgstr "ثبت وضعیت"
+
+msgid "Red"
+msgstr "قرمز"
+
+msgid "Save status"
+msgstr "ذخیرهٔ وضعیت"
+
+msgid "Sessions used"
+msgstr "جلسات مصرف‌شده"
+
+msgid "Status deleted."
+msgstr "وضعیت حذف شد."
+
+msgid "Status note"
+msgstr "یادداشت وضعیت"
+
+msgid "Status set by"
+msgstr "وضعیت را ثبت کرد"
+
+msgid "Student progress link"
+msgstr "پیوند پیشرفت دانشجو"
+
+msgid "Students wait until the instructor has joined"
+msgstr "دانشجو تا ورود مدرس منتظر بماند"
+
+msgid "Switch off"
+msgstr "غیرفعال‌سازی"
+
+msgid "That class status cannot be changed."
+msgstr "وضعیت این کلاس قابل تغییر نیست."
+
+msgid "The class status was saved. Thank you!"
+msgstr "وضعیت کلاس ثبت شد. سپاسگزاریم!"
+
+msgid "The class status was updated."
+msgstr "وضعیت کلاس به‌روزرسانی شد."
+
+msgid "The class uses up one session of the quota."
+msgstr "کلاس یک جلسه از سهمیه را مصرف می‌کند."
+
+msgid "The final statuses an instructor or coordinator can give a class (for example held, student absent). Add your own and choose their colors."
+msgstr "وضعیت‌های نهایی که مدرس یا هماهنگ‌کننده می‌تواند برای کلاس ثبت کند (مثلاً برگزارشده، غیبت دانشجو). وضعیت دلخواه اضافه کنید و رنگ آن را انتخاب کنید."
+
+msgid "The instructor can choose this status"
+msgstr "مدرس می‌تواند این وضعیت را انتخاب کند"
+
+msgid "The instructor waits this long after the scheduled start before the class can be recorded as a student absence."
+msgstr "مدرس به این مدت پس از زمان شروع منتظر می‌ماند و سپس کلاس می‌تواند به‌عنوان غیبت دانشجو ثبت شود."
+
+msgid "The progress link is ready."
+msgstr "پیوند پیشرفت آماده است."
+
+msgid "The progress link was switched off."
+msgstr "پیوند پیشرفت غیرفعال شد."
+
+msgid "The status of this class was already recorded. Ask a coordinator if it must be changed."
+msgstr "وضعیت این کلاس قبلاً ثبت شده است. برای تغییر آن از هماهنگ‌کننده بخواهید."
+
+msgid "The student has not joined this class. After waiting, record it as a student absence."
+msgstr "دانشجو وارد این کلاس نشده است. پس از انتظار، آن را به‌عنوان غیبت دانشجو ثبت کنید."
+
+msgid "The student joined this class, so it cannot be recorded as an absence."
+msgstr "دانشجو در این کلاس حضور داشته است، بنابراین نمی‌توان آن را غیبت ثبت کرد."
+
+msgid "These are the final statuses of a class. Instructors choose from the ones marked for them when they end a class; coordinators can set any of them afterwards. Built-in statuses cannot be deleted or switched off."
+msgstr "این‌ها وضعیت‌های نهایی کلاس هستند. مدرسان هنگام پایان کلاس از میان وضعیت‌های مجاز برای خود انتخاب می‌کنند و هماهنگ‌کنندگان بعداً می‌توانند هر کدام را تنظیم کنند. وضعیت‌های پیش‌فرض سیستم قابل حذف یا غیرفعال‌سازی نیستند."
+
+msgid "This class cannot be completed."
+msgstr "برای این کلاس نمی‌توان وضعیت ثبت کرد."
+
+msgid "This month"
+msgstr "این ماه"
+
+msgid "This status cannot be chosen."
+msgstr "این وضعیت قابل انتخاب نیست."
+
+msgid "Used when a coordinator cancels an upcoming class. It never uses up the quota."
+msgstr "زمانی استفاده می‌شود که هماهنگ‌کننده کلاس آینده را لغو می‌کند. هرگز از سهمیه کم نمی‌شود."
+
+msgid "Wait for an absent student (minutes)"
+msgstr "انتظار برای دانشجوی غایب (دقیقه)"
+
+msgid "Waiting for your teacher…"
+msgstr "در انتظار ورود مدرس…"
+
+msgid "When on, the student sees a waiting page and enters the class automatically once the instructor is in."
+msgstr "در صورت فعال بودن، دانشجو صفحهٔ انتظار می‌بیند و به‌محض ورود مدرس خودکار وارد کلاس می‌شود."
+
+msgid "You will enter the class automatically as soon as your teacher joins. Please keep this page open."
+msgstr "به‌محض ورود مدرس، خودکار وارد کلاس می‌شوید. لطفاً این صفحه را باز نگه دارید."
+
+msgid "Your teacher has not joined yet. This page will open the class automatically."
+msgstr "مدرس شما هنوز وارد نشده است. این صفحه کلاس را خودکار باز می‌کند."
+
+msgid "awaiting status"
+msgstr "در انتظار وضعیت"
+
+msgid "built-in"
+msgstr "پیش‌فرض سیستم"
+
+#, python-format
+msgid ""
+"The student has not joined yet. If nobody comes, you can record a student "
+"absence from %(t)s."
+msgstr ""
+"دانشجو هنوز وارد نشده است. اگر کسی نیامد، از ساعت %(t)s می‌توانید غیبت "
+"دانشجو را ثبت کنید."

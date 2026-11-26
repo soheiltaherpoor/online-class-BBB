@@ -10,6 +10,8 @@ urlpatterns = [
     path("logout/", public.logout_view, name="logout"),
     # public: students and instructors
     path("c/<str:token>/", public.join_page, name="join"),
+    path("c/<str:token>/status/", public.join_status, name="join_status"),
+    path("p/<str:progress_token>/", public.progress_page, name="progress"),
     path("instructor/", public.instructor_portal, name="instructor_portal"),
     path("instructor/logout/", public.instructor_logout, name="instructor_logout"),
     path("hooks/ended/<str:callback_token>/", public.meeting_ended_hook, name="ended_hook"),
@@ -37,5 +39,9 @@ urlpatterns = [
     path("panel/users/new/", panel.user_edit, name="user_new"),
     path("panel/users/<int:pk>/", panel.user_edit, name="user_edit"),
     path("panel/settings/", panel.settings_view, name="settings"),
+    path("panel/statuses/", panel.reason_list, name="reason_list"),
+    path("panel/statuses/new/", panel.reason_edit, name="reason_new"),
+    path("panel/statuses/<int:pk>/", panel.reason_edit, name="reason_edit"),
+    path("panel/statuses/<int:pk>/delete/", panel.reason_delete, name="reason_delete"),
     path("panel/audit/", panel.audit_view, name="audit"),
 ]

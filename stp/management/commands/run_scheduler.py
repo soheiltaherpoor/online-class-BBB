@@ -29,6 +29,9 @@ class Command(BaseCommand):
             now_ts = time.monotonic()
             try:
                 site = SiteSettings.load()
+                n_auto = services.autocomplete_pending(site)
+                if n_auto:
+                    log.info("recorded %d student absence(s) automatically", n_auto)
                 if site.bbb_configured:
                     client = bbb.client_from_settings(site)
                     services.poll_running_sessions(client, site)

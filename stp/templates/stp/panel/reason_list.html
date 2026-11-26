@@ -1,0 +1,21 @@
+{% extends "stp/panel/base.html" %}{% load i18n %}
+{% block title %}{% trans "Class statuses" %} · {{ site.title }}{% endblock %}
+{% block content %}
+<div class="row"><h1>{% trans "Class statuses" %}</h1><span class="spacer"></span><a class="btn" href="{% url 'reason_new' %}">+ {% trans "New class status" %}</a></div>
+<p class="help">{% trans "These are the final statuses of a class. Instructors choose from the ones marked for them when they end a class; coordinators can set any of them afterwards. Built-in statuses cannot be deleted or switched off." %}</p>
+<div class="card tw"><table>
+  <tr><th>{% trans "Name" %}</th><th>{% trans "Name (Persian)" %}</th><th>{% trans "Counts as a held session" %}</th><th>{% trans "The instructor can choose this status" %}</th><th>{% trans "Coordinator skip (no class takes place)" %}</th><th>{% trans "Active" %}</th><th></th></tr>
+  {% for r in reasons %}
+  <tr>
+    <td><span class="badge {{ r.color }}">{{ r.name }}</span>{% if r.is_builtin %} <span class="muted">· {% trans "built-in" %}</span>{% endif %}</td>
+    <td>{{ r.name_fa|default:"—" }}</td>
+    <td>{% if r.counts_as_held %}✓{% else %}—{% endif %}</td>
+    <td>{% if r.instructor_selectable %}✓{% else %}—{% endif %}</td>
+    <td>{% if r.is_skip %}✓{% else %}—{% endif %}</td>
+    <td>{% if r.is_active %}✓{% else %}—{% endif %}</td>
+    <td class="row"><a class="btn ghost sm" href="{% url 'reason_edit' r.pk %}">{% trans "Edit" %}</a>{% if not r.is_builtin %}<a class="btn ghost sm" href="{% url 'reason_delete' r.pk %}">{% trans "Delete" %}</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+<p class="mt"><a href="{% url 'settings' %}">← {% trans "Settings" %}</a></p>
+{% endblock %}

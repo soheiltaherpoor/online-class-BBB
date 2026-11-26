@@ -24,17 +24,49 @@
     {% if state.next_start %}<p>{% trans "Next class" %}: <b>{% dt state.next_start %}</b></p>{% endif %}
   {% elif state.status == "open" %}
     <p>{% if state.class_started %}{% trans "Your class is in progress." %}{% else %}{% trans "Your class starts at" %} <b>{% time_ state.occurrence %}</b>{% endif %}</p>
-    <form method="post" class="mt">{% csrf_token %}
+    {% if waiting %}
+      <div class="waitbox" data-wait-url="{% url 'join_status' room.token %}" data-wait-form="student-join">
+        <p class="big wait-dots">⏳</p>
+        <p><b>{% trans "Waiting for your teacher…" %}</b></p>
+        <p class="muted">{% trans "You will enter the class automatically as soon as your teacher joins. Please keep this page open." %}</p>
+      </div>
+    {% endif %}
+    <form method="post" class="mt" {% if not is_instructor %}id="student-join"{% endif %}>{% csrf_token %}
       {% if is_instructor %}
         <input type="hidden" name="action" value="instructor">
         <button type="submit">{% trans "Join as instructor" %}</button>
       {% else %}
         <input type="hidden" name="action" value="student">
-        <button type="submit">{% trans "Join class" %}</button>
+        <button type="submit" {% if waiting %}class="ghost"{% endif %}>{% trans "Join class" %}</button>
       {% endif %}
     </form>
   {% endif %}
 </div>
+
+{% if is_instructor and pending %}
+<div class="card">
+  <h2>{% trans "How did the class end?" %}</h2>
+  <p class="muted">{% dt pending.scheduled_start %} · {{ pending.student_name }}</p>
+  <p class="help">{% trans "Choose the final status of this class. Only a coordinator can change it afterwards." %}</p>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="action" value="complete"><input type="hidden" name="session" value="{{ pending.pk }}">
+    {% for r in reasons %}<label class="opt"><input type="radio" name="reason" value="{{ r.pk }}" required> <span class="badge {{ r.color }}">{{ r.label }}</span></label>{% endfor %}
+    <div class="mt"><button type="submit">{% trans "Save status" %}</button></div>
+  </form>
+</div>
+{% endif %}
+
+{% if is_instructor and running %}
+<div class="card">
+  <h2>{% trans "End class" %}</h2>
+  {% if absence_from and not absence_open %}{% time_ absence_from as absence_time %}<p class="help">{% blocktrans trimmed with t=absence_time %}The student has not joined yet. If nobody comes, you can record a student absence from {{ t }}.{% endblocktrans %}</p>{% endif %}
+  <form method="post" data-confirm="{% trans 'End the class for everyone now?' %}">{% csrf_token %}
+    <input type="hidden" name="action" value="complete"><input type="hidden" name="session" value="{{ running.pk }}">
+    {% for r in reasons %}<label class="opt"><input type="radio" name="reason" value="{{ r.pk }}" required> <span class="badge {{ r.color }}">{{ r.label }}</span></label>{% endfor %}
+    <div class="mt"><button class="danger" type="submit">{% trans "End class" %}</button></div>
+  </form>
+</div>
+{% endif %}
 
 {% if state.status == "open" and not is_instructor %}
 <div class="card">

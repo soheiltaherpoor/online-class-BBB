@@ -4,11 +4,13 @@ from datetime import datetime, timedelta
 from datetime import timezone as dt_timezone
 
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
 from . import bbb
-from .models import AuditLog, Instructor, Recording, Room, Session, SessionAdjustment, SiteSettings
+from .formatting import fmt_time
+from .models import AuditLog, CompletionReason, Instructor, Recording, Room, Session, SessionAdjustment, SiteSettings
 from .schedule import next_occurrences, occurrence_starts, window
 
 log = logging.getLogger(__name__)
@@ -19,6 +21,14 @@ MANUAL_NOTE = "manual-start"  # marks sessions a coordinator started by hand (sh
 
 class JoinError(Exception):
     """A user-facing reason why joining is not possible right now."""
+
+
+class WaitingForInstructor(JoinError):
+    """The student is early: the class is open but the instructor has not joined yet."""
+
+
+class CompletionError(Exception):
+    """A user-facing reason why a final class status cannot be recorded."""
 
 
 # --------------------------------------------------------------------------- helpers
@@ -166,6 +176,13 @@ def access_state(room: Room, now: datetime, site: SiteSettings) -> dict:
 
 
 # --------------------------------------------------------------------------- joining
+def instructor_present(room: Room, occurrence: datetime) -> bool:
+    """True once the instructor has joined this occurrence (the class is running)."""
+    return Session.objects.filter(
+        room=room, scheduled_start=occurrence, status=Session.Status.RUNNING, instructor_joined_at__isnull=False
+    ).exists()
+
+
 def _welcome(site: SiteSettings) -> str:
     return site.welcome_message or _("Welcome to %(title)s!") % {"title": site.title}
 
@@ -226,6 +243,8 @@ def request_join(room: Room, role: str, display_name: str, user_id: str, *, now:
     else:
         if state["status"] != "open":
             raise JoinError(_("This class is not open for joining right now."))
+        if role == "VIEWER" and site.students_wait_for_instructor and not instructor_present(room, state["occurrence"]):
+            raise WaitingForInstructor(_("Your teacher has not joined yet. This page will open the class automatically."))
         session = ensure_session(room, state["occurrence"])
 
     try:
@@ -280,7 +299,121 @@ def finalize_session(session: Session, now: datetime | None = None, site: SiteSe
     session.status = Session.Status.ENDED
     session.outcome = compute_outcome(session, site)
     session.save()
+    _auto_complete(session, site, now)
     return session
+
+
+# --------------------------------------------------------------------------- final class status
+def outcome_for_reason(reason: CompletionReason) -> str:
+    if reason.is_skip:
+        return Session.Outcome.SKIPPED
+    if reason.counts_as_held:
+        return Session.Outcome.HELD
+    if reason.code == CompletionReason.STUDENT_ABSENT:
+        return Session.Outcome.NO_SHOW_STUDENT
+    return Session.Outcome.NOT_HELD
+
+
+def apply_completion(session: Session, reason: CompletionReason, by: str, now: datetime | None = None, note: str = "") -> Session:
+    """Record the final status of a class. The outcome (and so the quota and the reports) follows the status."""
+    now = now or timezone.now()
+    if session.status == Session.Status.RUNNING or (session.status == Session.Status.SCHEDULED and not reason.is_skip):
+        raise ValueError("The class has not ended yet")
+    session.completion = reason
+    session.completion_label = reason.name[:120]
+    session.completion_color = reason.color
+    session.completion_by = (by or "")[:150]
+    session.completed_at = now
+    session.completion_note = (note or "")[:200]
+    session.outcome = outcome_for_reason(reason)
+    if reason.is_skip:
+        session.status = Session.Status.SKIPPED
+    elif session.status == Session.Status.SKIPPED:
+        session.status = Session.Status.ENDED
+    session.save()
+    return session
+
+
+def _auto_complete(session: Session, site: SiteSettings, now: datetime) -> bool:
+    """Student never came and the instructor waited long enough: record the orange status automatically."""
+    if session.completion_id or session.completion_label or session.outcome != Session.Outcome.NO_SHOW_STUDENT:
+        return False
+    if not session.instructor_joined_at:
+        return False
+    if now < session.scheduled_start + timedelta(minutes=site.absence_wait_minutes):
+        return False
+    apply_completion(session, CompletionReason.builtin(CompletionReason.STUDENT_ABSENT), "system", now)
+    return True
+
+
+def autocomplete_pending(site: SiteSettings, now: datetime | None = None) -> int:
+    """Scheduler job: finish the status of absent-student classes whose waiting time has passed."""
+    now = now or timezone.now()
+    n = 0
+    pending = Session.objects.filter(
+        status=Session.Status.ENDED, outcome=Session.Outcome.NO_SHOW_STUDENT, completion__isnull=True,
+        completion_label="", instructor_joined_at__isnull=False,
+    )
+    for session in pending:
+        n += _auto_complete(session, site, now)
+    return n
+
+
+def pending_completion(room: Room | None = None, instructor: Instructor | None = None, now: datetime | None = None, days: int = 14):
+    """Ended classes the instructor attended and has not given a final status yet (newest first)."""
+    now = now or timezone.now()
+    qs = Session.objects.filter(
+        status=Session.Status.ENDED, completion__isnull=True, completion_label="", instructor_joined_at__isnull=False,
+        outcome__in=[Session.Outcome.HELD, Session.Outcome.INCOMPLETE, Session.Outcome.NO_SHOW_STUDENT],
+        scheduled_start__gte=now - timedelta(days=days),
+    ).select_related("room")
+    if room is not None:
+        qs = qs.filter(room=room)
+    if instructor is not None:
+        qs = qs.filter(instructor=instructor)
+    return qs.order_by("-scheduled_start")
+
+
+def instructor_reasons():
+    return CompletionReason.objects.filter(is_active=True, instructor_selectable=True, is_skip=False)
+
+
+def absence_earliest(session: Session, site: SiteSettings) -> datetime:
+    """When the instructor may record a student absence for this class."""
+    return session.scheduled_start + timedelta(minutes=site.absence_wait_minutes)
+
+
+def instructor_complete(session: Session, reason: CompletionReason, instructor_name: str, site: SiteSettings, now: datetime | None = None,
+                        client=None) -> Session:
+    """The instructor ends the class (if it is still running) and chooses its final status."""
+    now = now or timezone.now()
+    if session.completion_id or session.completion_label:
+        raise CompletionError(_("The status of this class was already recorded. Ask a coordinator if it must be changed."))
+    if session.status not in (Session.Status.RUNNING, Session.Status.ENDED):
+        raise CompletionError(_("This class cannot be completed."))
+    if not reason.is_active or not reason.instructor_selectable or reason.is_skip:
+        raise CompletionError(_("This status cannot be chosen."))
+    student_came = session.student_joined_at is not None
+    if reason.code == CompletionReason.STUDENT_ABSENT:
+        if student_came:
+            raise CompletionError(_("The student joined this class, so it cannot be recorded as an absence."))
+        earliest = absence_earliest(session, site)
+        if now < earliest:
+            raise CompletionError(_("Please wait for the student until %(time)s before ending the class.") % {"time": fmt_time(earliest, site)})
+    if reason.counts_as_held:
+        if not student_came or not session.instructor_joined_at:
+            raise CompletionError(_("The student has not joined this class. After waiting, record it as a student absence."))
+        if session.status == Session.Status.RUNNING:
+            together = int((now - max(session.student_joined_at, session.instructor_joined_at)).total_seconds() // 60)
+        else:
+            together = session.actual_minutes or 0
+        if together < site.min_held_minutes:
+            raise CompletionError(_("A class counts as held after at least %(n)s minutes together.") % {"n": site.min_held_minutes})
+    if session.status == Session.Status.RUNNING:
+        client = client or bbb.client_from_settings(site)
+        client.end(session.meeting_id)
+        finalize_session(session, now, site)
+    return apply_completion(session, reason, instructor_name, now)
 
 
 def finalize_if_ended(session: Session, client=None, site: SiteSettings | None = None) -> bool:
@@ -342,15 +475,17 @@ def start_now(room: Room, client, site: SiteSettings | None = None, now: datetim
     return session
 
 
-def skip_occurrence(room: Room, start: datetime, note: str = "") -> Session:
+def skip_occurrence(room: Room, start: datetime, note: str = "", reason: CompletionReason | None = None, by: str = "",
+                    now: datetime | None = None) -> Session:
+    """Cancel an upcoming class (student gave notice). Shown in red; it does not use up the quota."""
     session = ensure_session(room, start)
     if session.status in (Session.Status.RUNNING, Session.Status.ENDED):
         raise ValueError("Session already took place")
-    session.status = Session.Status.SKIPPED
-    session.outcome = Session.Outcome.SKIPPED
+    reason = reason or CompletionReason.builtin(CompletionReason.PRIOR_NOTICE)
+    if not reason.is_skip:
+        raise ValueError("Not a skip status")
     session.note = note[:200]
-    session.save()
-    return session
+    return apply_completion(session, reason, by or "coordinator", now)
 
 
 def add_extra_session(room: Room, start: datetime) -> Session:
@@ -499,7 +634,7 @@ def purge_expired(client, site: SiteSettings, now: datetime | None = None) -> di
                 log.warning("could not delete recording %s: %s", rec.bbb_record_id, exc)
     if site.auto_delete_rooms:
         cutoff = now - timedelta(days=site.room_retention_days)
-        for room in Room.objects.with_usage().filter(remaining__lte=0) | Room.objects.filter(archived_at__isnull=False):
+        for room in list(Room.objects.with_usage().filter(Q(remaining__lte=0) | Q(archived_at__isnull=False))):
             last_held = (
                 room.sessions.filter(outcome=Session.Outcome.HELD).order_by("-ended_at").values_list("ended_at", flat=True).first()
             )

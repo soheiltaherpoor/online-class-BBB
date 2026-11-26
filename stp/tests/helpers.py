@@ -58,6 +58,7 @@ def configure_site(**extra):
     site.bbb_url = "https://bbb.test/bigbluebutton/"
     site.bbb_secret = "secret"
     site.language = "en"
+    site.students_wait_for_instructor = False  # most tests let people join in any order; the waiting-room tests switch it on
     for k, v in extra.items():
         setattr(site, k, v)
     site.save()
@@ -75,8 +76,9 @@ def make_room(instructor, **kw):
         start_date=date(2026, 11, 21), start_time=time(10, 0), frequency="weekly", duration_minutes=60,
     )
     defaults.update(kw)
+    weekdays = defaults.pop("weekday_list", [5])
     room = Room(instructor=instructor, **defaults)
-    room.weekday_list = kw.get("weekday_list", [5])
+    room.weekday_list = weekdays
     room.save()
     return room
 

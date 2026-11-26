@@ -15,10 +15,11 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from . import bbb, reports, services
-from .forms import (AdjustmentForm, ExtraSessionForm, InstructorForm, ReportFilterForm, RoomForm, SettingsForm,
-                    UserCreateForm, UserEditForm)
+from .forms import (AdjustmentForm, CompletionReasonForm, ExtraSessionForm, InstructorForm, ReportFilterForm, RoomForm,
+                    SettingsForm, UserCreateForm, UserEditForm)
 from .formatting import fmt_dt
-from .models import WEEKDAYS, AuditLog, Instructor, Recording, Room, Session, SessionAdjustment, SiteSettings, User
+from .models import (WEEKDAYS, AuditLog, CompletionReason, Instructor, Recording, Room, Session, SessionAdjustment,
+                     SiteSettings, User)
 
 
 def staff_required(view):
@@ -59,17 +60,19 @@ def dashboard(request):
     day_start = datetime.combine(local_today, time.min, tzinfo=site.tz)
     day_end = day_start + timedelta(days=1)
     rooms = list(Room.objects.with_usage().filter(is_active=True, archived_at__isnull=True).select_related("instructor"))
-    sessions = {(s.room_id, s.scheduled_start): s for s in Session.objects.filter(scheduled_start__range=(day_start - timedelta(hours=1), day_end))}
+    sessions = {(s.room_id, s.scheduled_start): s for s in Session.objects.select_related("completion").filter(scheduled_start__range=(day_start - timedelta(hours=1), day_end))}
     today = []
     for room in rooms:
         for start in services.occurrence_starts(room, site.tz, day_start, day_end):
             sess = sessions.get((room.pk, start))
-            if sess and sess.status in (Session.Status.SKIPPED, Session.Status.CANCELLED):
+            if sess and sess.status == Session.Status.CANCELLED:
                 continue
             if room.remaining <= 0 and not sess:
                 continue
             _o, closes = services.window(start, room.duration_minutes, site.join_buffer_before, site.join_buffer_after)
-            if sess:
+            if sess and sess.completion_text:
+                label, tone = sess.completion_text, sess.completion_tone or "muted"
+            elif sess:
                 label = sess.get_outcome_display() if sess.status == Session.Status.ENDED else sess.get_status_display()
                 tone = "ok" if sess.outcome == "held" else "run" if sess.status == Session.Status.RUNNING else "bad" if sess.status == Session.Status.ENDED else "muted"
             elif closes < now:
@@ -218,11 +221,14 @@ def room_detail(request, pk):
     room = get_object_or_404(Room.objects.with_usage().select_related("instructor"), pk=pk)
     ctx = {
         "room": room, "state": room.state(room.remaining), "link": f"{site.base_url}{room.link_path()}",
-        "sessions": room.sessions.all()[:40], "adjustments": room.adjustments.select_related("user")[:20],
+        "sessions": room.sessions.select_related("completion").all()[:40], "adjustments": room.adjustments.select_related("user")[:20],
         "upcoming": services.upcoming_for_display(room, site, now, count=max(0, min(6, room.remaining))), "extra_starts": services.future_extra_starts(room, now), "estimated_end": services.estimated_end(room, site, room.remaining, now),
         "adjust_form": AdjustmentForm(), "extra_form": ExtraSessionForm(),
         "running": room.sessions.filter(status=Session.Status.RUNNING).first(),
         "recordings": room.recordings.all()[:10],
+        "reasons": CompletionReason.objects.filter(is_active=True),
+        "skip_reasons": list(CompletionReason.objects.filter(is_active=True, is_skip=True)),
+        "progress_link": f"{site.base_url}{room.progress_path()}" if room.progress_token else "",
     }
     return render(request, "stp/panel/room_detail.html", ctx)
 
@@ -273,11 +279,29 @@ def room_action(request, pk):
     elif action == "skip":
         try:
             start = datetime.fromisoformat(request.POST.get("start", ""))
-            services.skip_occurrence(room, start)
+            rid = request.POST.get("reason", "")
+            reason = CompletionReason.objects.filter(pk=int(rid), is_active=True, is_skip=True).first() if rid.isdigit() else None
+            services.skip_occurrence(room, start, reason=reason, by=request.user.username, now=now)
             services.audit(request.user, "room.skip", target=str(room), detail=fmt_dt(start, site))
-            messages.success(request, _("Session skipped. It does not use up the quota."))
+            messages.success(request, _("Marked as absent with prior notice. The session is skipped (red) and does not use up the quota."))
         except Exception:
             messages.error(request, _("That session cannot be skipped."))
+    elif action == "set_completion":
+        sid, rid = request.POST.get("session", ""), request.POST.get("reason", "")
+        session = room.sessions.filter(pk=int(sid)).first() if sid.isdigit() else None
+        reason = CompletionReason.objects.filter(pk=int(rid), is_active=True).first() if rid.isdigit() else None
+        if session is None or reason is None or session.status not in (Session.Status.ENDED, Session.Status.SKIPPED):
+            messages.error(request, _("That class status cannot be changed."))
+        else:
+            services.apply_completion(session, reason, request.user.username, now, request.POST.get("note", ""))
+            services.audit(request.user, "session.completion", target=str(room), detail=f"{fmt_dt(session.scheduled_start, site)}: {reason.name}")
+            messages.success(request, _("The class status was updated."))
+    elif action == "progress_link":
+        mode = request.POST.get("mode")
+        room.progress_token = None if mode == "off" else secrets.token_urlsafe(12)
+        room.save(update_fields=["progress_token"])
+        services.audit(request.user, "room.progress_link_off" if mode == "off" else "room.progress_link_on", target=str(room))
+        messages.success(request, _("The progress link was switched off.") if mode == "off" else _("The progress link is ready."))
     elif action == "end_now":
         session = room.sessions.filter(status=Session.Status.RUNNING).first()
         client = _client_or_message(request)
@@ -434,6 +458,8 @@ def report_view(request, name):
     data = func(site, **kwargs)
     rows = [[_plain(c) for c in row] for row in data["rows"]]
     headers = [str(h) for h in data["headers"]]
+    table_headers = [(str(h), getattr(h, "tone", "")) for h in data["headers"]]
+    table_rows = [[(_plain(c), getattr(c, "tone", "")) for c in row] for row in data["rows"]]
     fmt = request.GET.get("export")
     if fmt == "csv":
         buf = io.StringIO()
@@ -459,7 +485,7 @@ def report_view(request, name):
         resp["Content-Disposition"] = f'attachment; filename="{name}.xlsx"'
         return resp
     return render(request, "stp/panel/report.html", {
-        "form": form, "name": name, "title": data["title"], "headers": headers, "rows": rows, "note": data.get("note", ""),
+        "form": form, "name": name, "title": data["title"], "headers": table_headers, "rows": table_rows, "note": data.get("note", ""),
         "uses_dates": uses_dates, "query": request.GET.urlencode(),
     })
 
@@ -505,6 +531,41 @@ def settings_view(request):
         messages.success(request, _("Settings saved."))
         return redirect("settings")
     return render(request, "stp/panel/settings.html", {"form": form, "secret_set": bool(site.bbb_secret)})
+
+
+@admin_required
+def reason_list(request):
+    return render(request, "stp/panel/reason_list.html", {"reasons": CompletionReason.objects.all()})
+
+
+@admin_required
+def reason_edit(request, pk=None):
+    instance = get_object_or_404(CompletionReason, pk=pk) if pk else None
+    form = CompletionReasonForm(request.POST or None, instance=instance)
+    if request.method == "POST" and form.is_valid():
+        obj = form.save()
+        services.audit(request.user, "status.update" if instance else "status.create", target=obj.name)
+        messages.success(request, _("Saved."))
+        return redirect("reason_list")
+    return render(request, "stp/panel/form.html", {"form": form, "title": instance.name if instance else _("New class status"), "back": "reason_list"})
+
+
+@admin_required
+def reason_delete(request, pk):
+    obj = get_object_or_404(CompletionReason, pk=pk)
+    if obj.is_builtin:
+        messages.error(request, _("Built-in statuses cannot be deleted."))
+        return redirect("reason_list")
+    if request.method == "POST":
+        name = obj.name
+        obj.delete()
+        services.audit(request.user, "status.delete", target=name)
+        messages.success(request, _("Status deleted."))
+        return redirect("reason_list")
+    return render(request, "stp/panel/confirm.html", {
+        "title": _("Delete class status"), "back": "reason_list",
+        "message": _("Delete the status %(name)s? Classes that already use it keep its name and colour in the reports.") % {"name": obj.name},
+    })
 
 
 @admin_required

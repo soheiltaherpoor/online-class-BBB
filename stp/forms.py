@@ -7,7 +7,7 @@ from django.contrib.auth import password_validation
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import WEEKDAYS, Instructor, Room, SiteSettings, User
+from .models import WEEKDAYS, CompletionReason, Instructor, Room, SiteSettings, User
 from .utils import to_latin_digits, to_persian_digits
 
 
@@ -267,3 +267,23 @@ class ReportFilterForm(forms.Form):
     date_from = LocalDateField(label=_("From"), required=False)
     date_to = LocalDateField(label=_("To"), required=False)
     instructor = forms.ModelChoiceField(label=_("Instructor"), queryset=Instructor.objects.all(), required=False)
+
+
+class CompletionReasonForm(forms.ModelForm):
+    class Meta:
+        model = CompletionReason
+        fields = ["name", "name_fa", "color", "counts_as_held", "instructor_selectable", "is_skip", "is_active", "position"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and self.instance.is_builtin:  # built-in statuses keep their behaviour; only the look can change
+            for name in ("counts_as_held", "instructor_selectable", "is_skip", "is_active"):
+                self.fields[name].disabled = True
+
+    def clean(self):
+        data = super().clean()
+        if data.get("counts_as_held") and data.get("is_skip"):
+            raise forms.ValidationError(_("A skip status cannot count as a held session."))
+        if data.get("is_skip"):
+            data["instructor_selectable"] = False  # only coordinators skip a class
+        return data

@@ -7,7 +7,7 @@ from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Count, F, IntegerField, OuterRef, Subquery, Sum
 from django.db.models.functions import Coalesce
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 
 from . import crypto
@@ -103,6 +103,16 @@ class SiteSettings(models.Model):
     timeup_notice = models.BooleanField(_("Send a time-up notice in the room when class time ends"), default=True)
     min_held_minutes = models.PositiveSmallIntegerField(
         _("Minimum minutes for a session to count as held"), default=10
+    )
+    absence_wait_minutes = models.PositiveSmallIntegerField(
+        _("Wait for an absent student (minutes)"),
+        default=20,
+        help_text=_("The instructor waits this long after the scheduled start before the class can be recorded as a student absence."),
+    )
+    students_wait_for_instructor = models.BooleanField(
+        _("Students wait until the instructor has joined"),
+        default=True,
+        help_text=_("When on, the student sees a waiting page and enters the class automatically once the instructor is in."),
     )
 
     # Defaults for new rooms
@@ -267,6 +277,8 @@ class Room(models.Model):
         MONTHLY = "monthly", _("Monthly")
 
     token = models.CharField(max_length=32, unique=True, default=new_room_token, editable=False)
+    # Read-only progress page for the student; empty = sharing is off.
+    progress_token = models.CharField(max_length=32, unique=True, null=True, blank=True, editable=False)
     instructor = models.ForeignKey(Instructor, on_delete=models.PROTECT, related_name="rooms", verbose_name=_("Instructor"))
     student_name = models.CharField(_("Student full name"), max_length=120)
     student_mobile = models.CharField(_("Student mobile number"), max_length=32, blank=True)
@@ -314,6 +326,9 @@ class Room(models.Model):
     def link_path(self) -> str:
         return f"/c/{self.token}/"
 
+    def progress_path(self) -> str:
+        return f"/p/{self.progress_token}/" if self.progress_token else ""
+
     def state(self, remaining: int | None = None) -> str:
         if self.archived_at:
             return "archived"
@@ -322,6 +337,63 @@ class Room(models.Model):
         if remaining is not None and remaining <= 0:
             return "exhausted"
         return "active"
+
+
+class CompletionReason(models.Model):
+    """A final status for a class (shown with a colour). Administrators can add their own; three are built in."""
+
+    class Color(models.TextChoices):
+        GREEN = "green", _("Green")
+        ORANGE = "orange", _("Orange")
+        RED = "red", _("Red")
+        GRAY = "gray", _("Gray")
+
+    HELD = "held"
+    STUDENT_ABSENT = "student_absent"
+    PRIOR_NOTICE = "prior_notice"
+    # Built-in statuses: code -> default field values. Their behaviour cannot be switched off in the settings.
+    BUILTIN = {
+        HELD: dict(name="Class held", name_fa="کلاس برگزار شد", color="green", counts_as_held=True,
+                   instructor_selectable=True, is_skip=False, position=10),
+        STUDENT_ABSENT: dict(name="Class not held due to student absence", name_fa="کلاس به دلیل غیبت دانشجو برگزار نشد", color="orange",
+                             counts_as_held=False, instructor_selectable=True, is_skip=False, position=20),
+        PRIOR_NOTICE: dict(name="Absent with prior notice", name_fa="غیبت با اطلاع قبلی", color="red",
+                           counts_as_held=False, instructor_selectable=False, is_skip=True, position=30),
+    }
+
+    code = models.CharField(max_length=30, unique=True, null=True, blank=True, editable=False)
+    name = models.CharField(_("Name"), max_length=80)
+    name_fa = models.CharField(_("Name (Persian)"), max_length=80, blank=True)
+    color = models.CharField(_("Color"), max_length=10, choices=Color.choices, default="gray")
+    counts_as_held = models.BooleanField(
+        _("Counts as a held session"), default=False, help_text=_("The class uses up one session of the quota.")
+    )
+    instructor_selectable = models.BooleanField(_("The instructor can choose this status"), default=True)
+    is_skip = models.BooleanField(
+        _("Coordinator skip (no class takes place)"), default=False,
+        help_text=_("Used when a coordinator cancels an upcoming class. It never uses up the quota."),
+    )
+    is_active = models.BooleanField(_("Active"), default=True)
+    position = models.PositiveSmallIntegerField(_("Order"), default=100)
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def is_builtin(self) -> bool:
+        return bool(self.code)
+
+    def label(self) -> str:
+        lang = translation.get_language() or "en"
+        return self.name_fa if lang.startswith("fa") and self.name_fa else self.name
+
+    @classmethod
+    def builtin(cls, code: str) -> "CompletionReason":
+        obj, _created = cls.objects.get_or_create(code=code, defaults=dict(cls.BUILTIN[code]))
+        return obj
 
 
 class Session(models.Model):
@@ -341,6 +413,7 @@ class Session(models.Model):
         NO_SHOW_BOTH = "no_show_both", _("Nobody joined")
         SKIPPED = "skipped", _("Skipped")
         CANCELLED = "cancelled", _("Cancelled")
+        NOT_HELD = "not_held", _("Not held")
 
     class Kind(models.TextChoices):
         REGULAR = "regular", _("Regular")
@@ -370,6 +443,15 @@ class Session(models.Model):
     timeup_sent = models.BooleanField(default=False)
     note = models.CharField(max_length=200, blank=True)
 
+    # Final status chosen by the instructor / coordinator (see CompletionReason). The label and colour are
+    # copied so reports keep working if the status is renamed or deleted.
+    completion = models.ForeignKey(CompletionReason, null=True, blank=True, on_delete=models.SET_NULL, related_name="sessions")
+    completion_label = models.CharField(max_length=120, blank=True)
+    completion_color = models.CharField(max_length=10, blank=True)
+    completion_by = models.CharField(max_length=150, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    completion_note = models.CharField(max_length=200, blank=True)
+
     class Meta:
         ordering = ["-scheduled_start"]
         constraints = [models.UniqueConstraint(fields=["room", "scheduled_start"], name="uniq_room_occurrence")]
@@ -385,6 +467,32 @@ class Session(models.Model):
     @property
     def scheduled_end(self):
         return self.scheduled_start + timedelta(minutes=self.duration_minutes)
+
+    @property
+    def completion_text(self) -> str:
+        if self.completion_id and self.completion is not None:
+            return self.completion.label()
+        return self.completion_label
+
+    @property
+    def completion_tone(self) -> str:
+        if self.completion_id and self.completion is not None:
+            return self.completion.color
+        return self.completion_color
+
+    @property
+    def display_tone(self) -> str:
+        """Colour for badges: the final status colour, else the one the outcome implies."""
+        return self.completion_tone or {"held": "green", "no_show_student": "orange", "skipped": "red"}.get(self.outcome, "")
+
+    @property
+    def awaiting_completion(self) -> bool:
+        """An ended class the instructor attended and has not yet given a final status."""
+        return bool(
+            self.status == self.Status.ENDED and not self.completion_id and not self.completion_label
+            and self.instructor_joined_at
+            and self.outcome in (self.Outcome.HELD, self.Outcome.INCOMPLETE, self.Outcome.NO_SHOW_STUDENT)
+        )
 
 
 class SessionAdjustment(models.Model):

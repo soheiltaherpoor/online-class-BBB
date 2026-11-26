@@ -11,8 +11,8 @@
   <div class="field"><label>&nbsp;</label><button type="submit">{% trans "Apply" %}</button></div>
 </form>
 <div class="card tw"><table>
-  <tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr>
-  {% for row in rows %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ headers|length }}" class="muted">{% trans "Nothing to show." %}</td></tr>{% endfor %}
+  <tr>{% for h, tone in headers %}<th>{% if tone %}<span class="dot {{ tone }}"></span> {% endif %}{{ h }}</th>{% endfor %}</tr>
+  {% for row in rows %}<tr>{% for c, tone in row %}<td>{% if tone and c %}<span class="badge {{ tone }}">{{ c }}</span>{% else %}{{ c }}{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ headers|length }}" class="muted">{% trans "Nothing to show." %}</td></tr>{% endfor %}
 </table></div>
 {% if note %}<p class="help">{{ note }}</p>{% endif %}
 {% endblock %}
