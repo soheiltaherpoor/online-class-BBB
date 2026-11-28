@@ -96,7 +96,7 @@
     <tr><td>{% dt s.scheduled_start %}{% if s.note == "manual-start" %} <span class="badge">{% trans "manual start" %}</span>{% elif s.kind == "extra" %} <span class="badge">{% trans "extra" %}</span>{% endif %}</td>
       <td>
         {% if s.completion_text %}<span class="badge {{ s.completion_tone }}">{{ s.completion_text }}</span>
-        {% else %}<span class="badge {% if s.outcome == 'held' %}ok{% elif s.status == 'running' %}run{% elif s.outcome %}bad{% endif %}">{% if s.outcome %}{{ s.get_outcome_display }}{% else %}{{ s.get_status_display }}{% endif %}</span>
+        {% else %}<span class="badge {{ s.status_badge }}">{% if s.outcome %}{{ s.get_outcome_display }}{% else %}{{ s.get_status_display }}{% endif %}</span>
         {% if s.awaiting_completion %}<span class="badge gray">{% trans "awaiting status" %}</span>{% endif %}{% endif %}
         {% if s.completion_by %}<div class="help">{{ s.completion_by }}{% if s.completion_note %} · {{ s.completion_note }}{% endif %}</div>{% endif %}
         {% if s.status == 'ended' or s.status == 'skipped' %}

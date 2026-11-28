@@ -653,8 +653,8 @@ msgid "Delete instructor"
 msgstr "حذف مدرس"
 
 #: stp/views_panel.py
-msgid "Delete %(name)s? Their session history stays in the reports."
-msgstr "%(name)s حذف شود؟ سابقه جلسات او در گزارش‌ها باقی می‌ماند."
+msgid "Delete %(name)s? They will no longer appear in the reports."
+msgstr "%(name)s حذف شود؟ دیگر در گزارش‌ها نمایش داده نمی‌شود."
 
 #: stp/views_panel.py
 msgid "New class room"
@@ -714,11 +714,10 @@ msgstr "حذف اتاق"
 
 #: stp/views_panel.py
 msgid ""
-"Delete the room of %(name)s? The class link stops working. Session history "
-"stays in the reports."
+"Delete the room of %(name)s? The class link stops working and the class "
+"disappears from the reports."
 msgstr ""
-"اتاق %(name)s حذف شود؟ پیوند کلاس از کار می‌افتد. سابقه جلسات در گزارش‌ها "
-"باقی می‌ماند."
+"اتاق %(name)s حذف شود؟ پیوند کلاس از کار می‌افتد و کلاس از گزارش‌ها حذف می‌شود."
 
 #: stp/views_panel.py
 msgid "The recording can now be opened with its public link."
@@ -1708,3 +1707,23 @@ msgstr "این جلسه قابل لغو نیست."
 
 msgid "The class was cancelled (gray). It does not use up the quota."
 msgstr "کلاس لغو شد (خاکستری) و از سهمیه کم نمی‌شود."
+
+# --- every-other-week tail ---
+msgid "0 = off. With 3, a 20-session course runs weekly for sessions 1-17 and every other week for sessions 18-20. Applies to weekly classes; it counts the sessions still to be held, so extra sessions and corrections move it."
+msgstr "۰ = خاموش. با مقدار ۳، در یک دورهٔ ۲۰ جلسه‌ای جلسات ۱ تا ۱۷ هفتگی و جلسات ۱۸ تا ۲۰ یک هفته در میان برگزار می‌شوند. فقط برای کلاس‌های هفتگی است و بر اساس جلسات باقی‌مانده حساب می‌شود، بنابراین جلسات اضافه و اصلاحات آن را جابه‌جا می‌کنند."
+
+msgid "Final sessions scheduled every other week"
+msgstr "تعداد جلسات پایانی با فاصلهٔ یک هفته در میان"
+
+# --- automatic orange default ---
+msgid "0 = the instructor can record a student absence at any time. Above 0: not before this many minutes after the scheduled start."
+msgstr "۰ = مدرس در هر زمان می‌تواند غیبت دانشجو را ثبت کند. بیشتر از ۰: زودتر از این تعداد دقیقه پس از زمان شروع قابل ثبت نیست."
+
+msgid "Earliest minute to record a student absence"
+msgstr "زودترین دقیقه برای ثبت غیبت دانشجو"
+
+msgid "If the instructor leaves without choosing a final status and the student never joined, the class is recorded as a student absence (orange) once this many minutes have passed since the scheduled start. 0 = never automatic."
+msgstr "اگر مدرس بدون انتخاب وضعیت نهایی کلاس را ترک کند و دانشجو هرگز وارد نشده باشد، پس از گذشت این تعداد دقیقه از زمان شروع، کلاس خودکار به‌عنوان غیبت دانشجو (نارنجی) ثبت می‌شود. ۰ = هرگز خودکار نشود."
+
+msgid "Record a student absence automatically after (minutes)"
+msgstr "ثبت خودکار غیبت دانشجو پس از (دقیقه)"

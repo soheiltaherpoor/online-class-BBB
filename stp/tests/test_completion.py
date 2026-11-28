@@ -80,8 +80,8 @@ class CompletionServiceTests(TestCase):
         s.refresh_from_db()
         self.assertEqual(s.completion.code, "student_absent")
 
-    def test_wait_time_is_configurable(self):
-        self.site.absence_wait_minutes = 5
+    def test_automatic_time_is_configurable(self):
+        self.site.auto_absence_minutes = 5
         self.site.save()
         s = self.join_instructor()
         services.finalize_session(s, local(2026, 11, 21, 10, 6), self.site)
@@ -235,7 +235,31 @@ class InstructorDecidesTests(TestCase):
         self.session.refresh_from_db()
         self.assertEqual(self.session.outcome, "held")
 
-    def test_nothing_is_recorded_automatically(self):
+    def test_unclosed_student_no_show_becomes_orange_by_default_after_20_minutes(self):
+        self.assertEqual(self.site.auto_absence_minutes, 20)
+        services.finalize_session(self.session, local(2026, 11, 21, 10, 10), self.site)  # instructor left early, no status chosen
+        self.session.refresh_from_db()
+        self.assertIsNone(self.session.completion_id)
+        self.assertEqual(services.autocomplete_pending(self.site, local(2026, 11, 21, 10, 19)), 0)
+        self.assertEqual(services.autocomplete_pending(self.site, local(2026, 11, 21, 10, 20)), 1)
+        self.session.refresh_from_db()
+        self.assertEqual((self.session.completion.code, self.session.completion_by, self.session.completion_tone), ("student_absent", "system", "orange"))
+        self.assertEqual(Room.objects.with_usage().get(pk=self.room.pk).used, 0)
+
+    def test_leaving_after_the_20_minutes_records_orange_at_once(self):
+        services.finalize_session(self.session, local(2026, 11, 21, 10, 30), self.site)
+        self.session.refresh_from_db()
+        self.assertEqual((self.session.completion.code, self.session.completion_by), ("student_absent", "system"))
+
+    def test_the_automatic_default_never_blocks_the_instructor(self):
+        # even though 20 minutes have not passed, the instructor can still record the final status herself
+        services.instructor_complete(self.session, self.held, "I", self.site, local(2026, 11, 21, 10, 5), client=self.bbb)
+        self.session.refresh_from_db()
+        self.assertEqual((self.session.completion.code, self.session.completion_by), ("held", "I"))
+
+    def test_automatic_default_can_be_switched_off(self):
+        self.site.auto_absence_minutes = 0
+        self.site.save()
         services.finalize_session(self.session, local(2026, 11, 21, 11, 0), self.site)
         self.session.refresh_from_db()
         self.assertIsNone(self.session.completion_id)
@@ -243,12 +267,13 @@ class InstructorDecidesTests(TestCase):
         self.assertEqual(services.autocomplete_pending(self.site, local(2026, 11, 22, 12, 0)), 0)
         self.assertEqual(list(services.pending_completion(room=self.room, now=local(2026, 11, 21, 12, 0))), [self.session])
 
-    def test_switching_the_waiting_time_on_restores_the_automatic_status(self):
-        self.site.absence_wait_minutes = 20
-        self.site.save()
-        services.finalize_session(self.session, local(2026, 11, 21, 10, 30), self.site)
+    def test_a_student_who_did_join_is_never_made_orange(self):
+        services.request_join(self.room, "VIEWER", "S", "stu", now=local(2026, 11, 21, 10, 2), client=self.bbb, site=self.site)
         self.session.refresh_from_db()
-        self.assertEqual(self.session.completion.code, "student_absent")
+        services.finalize_session(self.session, local(2026, 11, 21, 11, 0), self.site)
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.outcome, "held")
+        self.assertTrue(self.session.completion_label == "" and self.session.awaiting_completion)
 
 
 class CancelTests(TestCase):
@@ -530,7 +555,7 @@ class PanelStatusTests(TestCase):
     def test_settings_page_shows_new_options(self):
         self.client.force_login(self.admin)
         page = self.client.get(reverse("settings"))
-        self.assertContains(page, "Wait for an absent student")
+        self.assertContains(page, "Earliest minute to record a student absence")
         self.assertContains(page, "Students wait until the instructor has joined")
 
 
@@ -666,3 +691,148 @@ class DeploymentFixTests(TestCase):
         self.assertEqual(stats["rooms"], 1)
         self.assertEqual(set(Room.objects.values_list("student_name", flat=True)), {"Archived last week", "Still learning"})
         self.assertTrue(Room.objects.filter(pk=active.pk).exists())
+
+
+class FinalSessionsBiweeklyTests(TestCase):
+    """Settings: the last N sessions of a course are scheduled every other week."""
+
+    def setUp(self):
+        cache.clear()
+        self.site = configure_site(biweekly_final_sessions=2)
+        self.ins, _code = make_instructor()
+        self.room = make_room(self.ins, sessions_total=5)  # Saturdays 10:00, first class 21 Nov 2026
+        self.bbb = FakeBBB()
+        self.before = local(2026, 11, 20, 12, 0)
+
+    def hold(self, *starts):
+        for start in starts:
+            held_class(self, start)
+
+    def test_off_by_default_keeps_everything_weekly(self):
+        self.site.biweekly_final_sessions = 0
+        self.site.save()
+        got = services.upcoming_for_display(self.room, self.site, self.before, count=5)
+        self.assertEqual(got, [local(2026, 11, 21, 10, 0) + timedelta(weeks=i) for i in range(5)])
+
+    def test_course_schedule_is_weekly_then_every_other_week(self):
+        got = services.upcoming_for_display(self.room, self.site, self.before, count=5)
+        self.assertEqual(got, [local(2026, 11, 21, 10, 0), local(2026, 11, 28, 10, 0), local(2026, 12, 5, 10, 0),
+                               local(2026, 12, 19, 10, 0), local(2027, 1, 2, 10, 0)])
+        self.assertEqual(services.estimated_end(self.room, self.site, 5, self.before), local(2027, 1, 2, 10, 0))
+
+    def test_twenty_session_example_from_the_settings_help(self):
+        room = make_room(self.ins, student_name="Twenty", sessions_total=20)
+        self.site.biweekly_final_sessions = 3
+        self.site.save()
+        got = services.upcoming_for_display(room, self.site, self.before, count=20)
+        first = local(2026, 11, 21, 10, 0)
+        self.assertEqual(got[:17], [first + timedelta(weeks=i) for i in range(17)])
+        self.assertEqual(got[17:], [first + timedelta(weeks=16 + 2 * j) for j in (1, 2, 3)])  # sessions 18, 19, 20
+
+    def test_live_schedule_skips_the_off_weeks_once_the_tail_has_started(self):
+        self.hold(local(2026, 11, 21, 10, 0), local(2026, 11, 28, 10, 0))
+        week_before_tail = services.scheduled_starts(self.room, self.site, local(2026, 11, 29, 0, 0), local(2026, 12, 12, 23, 0))
+        self.assertEqual(week_before_tail, [local(2026, 12, 5, 10, 0), local(2026, 12, 12, 10, 0)])  # 3 left, still weekly
+        self.hold(local(2026, 12, 5, 10, 0))
+        tail = services.scheduled_starts(self.room, self.site, local(2026, 12, 6, 0, 0), local(2027, 1, 10, 23, 0))
+        self.assertEqual(tail, [local(2026, 12, 19, 10, 0), local(2027, 1, 2, 10, 0)])
+
+    def test_class_links_follow_the_tail(self):
+        self.hold(local(2026, 11, 21, 10, 0), local(2026, 11, 28, 10, 0), local(2026, 12, 5, 10, 0))
+        self.assertIsNone(services.current_occurrence(self.room, local(2026, 12, 12, 10, 0), self.site))
+        self.assertEqual(services.current_occurrence(self.room, local(2026, 12, 19, 10, 0), self.site), local(2026, 12, 19, 10, 0))
+        self.assertEqual(services.next_opening(self.room, local(2026, 12, 6, 0, 0), self.site), local(2026, 12, 19, 10, 0))
+
+    def test_off_weeks_are_not_recorded_as_missed_classes(self):
+        self.hold(local(2026, 11, 21, 10, 0), local(2026, 11, 28, 10, 0), local(2026, 12, 5, 10, 0))
+        created = services.materialize_missed(self.site, local(2026, 12, 13, 0, 0), lookback=timedelta(days=10))
+        self.assertEqual(created, 0)
+        self.assertEqual(Session.objects.count(), 3)
+
+    def test_a_cancelled_tail_class_moves_to_the_next_allowed_week(self):
+        self.hold(local(2026, 11, 21, 10, 0), local(2026, 11, 28, 10, 0), local(2026, 12, 5, 10, 0))
+        services.skip_occurrence(self.room, local(2026, 12, 19, 10, 0), reason=CompletionReason.builtin("cancelled"), by="coord")
+        got = services.upcoming_for_display(self.room, self.site, local(2026, 12, 6, 0, 0), count=2)
+        self.assertEqual(got, [local(2027, 1, 2, 10, 0), local(2027, 1, 16, 10, 0)])
+
+    def test_weekly_rooms_with_other_intervals_and_other_frequencies(self):
+        daily = make_room(self.ins, student_name="Daily", frequency="daily", sessions_total=5)
+        got = services.upcoming_for_display(daily, self.site, self.before, count=3)
+        self.assertEqual(got, [local(2026, 11, 21, 10, 0) + timedelta(days=i) for i in range(3)])  # untouched
+
+    def test_setting_is_in_the_admin_settings_page(self):
+        self.client.force_login(make_user("boss", User.Role.ADMIN))
+        page = self.client.get(reverse("settings"))
+        self.assertContains(page, "Final sessions scheduled every other week")
+        self.site.biweekly_final_sessions = 3
+        self.site.save()
+        self.assertEqual(SiteSettings.load().biweekly_final_sessions, 3)
+
+
+class UnclosedAbsenceColourTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.site = configure_site(auto_absence_minutes=0)  # without the automatic default the colour comes from the outcome
+        self.coord = make_user()
+        self.ins, _code = make_instructor()
+        self.room = make_room(self.ins)
+        self.bbb = FakeBBB()
+
+    def test_student_no_show_left_unclosed_is_orange_not_red(self):
+        services.request_join(self.room, "MODERATOR", "I", f"ins-{self.ins.pk}", now=local(2026, 11, 21, 10, 0), client=self.bbb, site=self.site)
+        s = Session.objects.get()
+        services.finalize_session(s, local(2026, 11, 21, 10, 25), self.site)  # the instructor left after waiting, did not close the class
+        s.refresh_from_db()
+        self.assertEqual((s.outcome, s.completion_id), ("no_show_student", None))
+        self.assertEqual(s.status_badge, "orange")
+        self.client.force_login(self.coord)
+        page = self.client.get(reverse("room_detail", args=[self.room.pk]))
+        self.assertContains(page, 'class="badge orange"')
+
+    def test_other_outcomes_keep_their_colours(self):
+        s = Session(status="ended", outcome="held")
+        self.assertEqual(s.status_badge, "ok")
+        self.assertEqual(Session(status="ended", outcome="no_show_both").status_badge, "bad")
+        self.assertEqual(Session(status="running").status_badge, "run")
+        self.assertEqual(Session(status="skipped", outcome="skipped", completion_label="x", completion_color="red").status_badge, "red")
+
+
+class DeletedItemsNotInReportsTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.site = configure_site()
+        self.coord = make_user()
+        self.bbb = FakeBBB()
+        self.ins, _code = make_instructor("Active Teacher")
+        self.room = make_room(self.ins, student_name="Kept Student")
+        held_class(self, local(2026, 11, 21, 10, 0))
+
+    def names(self, data, col=0):
+        return [str(r[col]) for r in data["rows"]]
+
+    def test_deleted_class_disappears_from_every_report(self):
+        gone = make_room(self.ins, student_name="Deleted Student", weekday_list=[6])
+        s = Session.objects.create(room=gone, instructor=self.ins, instructor_name=self.ins.name, room_name=str(gone),
+                                   scheduled_start=local(2026, 11, 22, 10, 0), meeting_id="g1", status="ended", outcome="held", actual_minutes=60)
+        services.apply_completion(s, CompletionReason.builtin("held"), "coord")
+        self.assertEqual(reports.instructor_summary(self.site)["rows"][0][2], 2)
+        services.delete_room(gone, client=self.bbb)
+        self.assertEqual(reports.instructor_summary(self.site)["rows"][0][2], 1)
+        self.assertNotIn("Deleted Student", " ".join(str(c) for r in reports.attendance(self.site)["rows"] for c in r))
+        payout = reports.instructor_payout(self.site)["rows"]
+        self.assertEqual(payout[0][2], 1)
+
+    def test_deleted_instructor_has_no_row_and_no_history(self):
+        other, _c = make_instructor("Leaving Teacher")
+        room = make_room(other, student_name="Leaving Student", weekday_list=[6])
+        Session.objects.create(room=room, instructor=other, instructor_name=other.name, room_name=str(room),
+                               scheduled_start=local(2026, 11, 22, 10, 0), meeting_id="l1", status="ended", outcome="no_show_student")
+        self.assertIn("Leaving Teacher", self.names(reports.instructor_summary(self.site)))
+        services.delete_room(room, client=self.bbb)
+        other.delete()
+        data = reports.instructor_summary(self.site)
+        self.assertEqual(self.names(data), ["Active Teacher"])
+        self.assertFalse(any("deleted" in str(c) for r in data["rows"] for c in r))
+        self.assertEqual(len(reports.attendance(self.site)["rows"]), 1)
+        self.client.force_login(self.coord)
+        self.assertNotContains(self.client.get(reverse("report", args=["instructors"])), "Leaving Teacher")

@@ -105,17 +105,27 @@ class SiteSettings(models.Model):
         _("Minimum minutes for a session to count as held"), default=10
     )
     absence_wait_minutes = models.PositiveSmallIntegerField(
-        _("Wait for an absent student (minutes)"),
+        _("Earliest minute to record a student absence"),
         default=0,
-        help_text=_("0 = the instructor decides: a class can be closed as a student absence at any time and nothing is recorded automatically. "
-                    "Above 0: an absence can only be recorded this long after the scheduled start, and a class the instructor "
-                    "closed without choosing is recorded as a student absence automatically once the time has passed."),
+        help_text=_("0 = the instructor can record a student absence at any time. Above 0: not before this many minutes after the scheduled start."),
+    )
+    auto_absence_minutes = models.PositiveSmallIntegerField(
+        _("Record a student absence automatically after (minutes)"),
+        default=20,
+        help_text=_("If the instructor leaves without choosing a final status and the student never joined, the class is recorded as "
+                    "a student absence (orange) once this many minutes have passed since the scheduled start. 0 = never automatic."),
     )
     strict_status_rules = models.BooleanField(
         _("Check the instructor's final status against the facts"),
         default=False,
         help_text=_("Off = the instructor's choice is final. On = a class can only be recorded as held if both people joined for at "
                     "least the minimum minutes, and as a student absence only if the student never joined."),
+    )
+    biweekly_final_sessions = models.PositiveSmallIntegerField(
+        _("Final sessions scheduled every other week"),
+        default=0,
+        help_text=_("0 = off. With 3, a 20-session course runs weekly for sessions 1-17 and every other week for sessions 18-20. "
+                    "Applies to weekly classes; it counts the sessions still to be held, so extra sessions and corrections move it."),
     )
     students_wait_for_instructor = models.BooleanField(
         _("Students wait until the instructor has joined"),
@@ -490,6 +500,19 @@ class Session(models.Model):
         if self.completion_id and self.completion is not None:
             return self.completion.color
         return self.completion_color
+
+    @property
+    def status_badge(self) -> str:
+        """Badge class for panel lists: the final status colour, else a colour implied by the facts so far."""
+        if self.completion_text:
+            return self.completion_tone or "muted"
+        if self.outcome == self.Outcome.HELD:
+            return "ok"
+        if self.status == self.Status.RUNNING:
+            return "run"
+        if self.status == self.Status.ENDED:
+            return "orange" if self.outcome == self.Outcome.NO_SHOW_STUDENT else "bad"
+        return "muted"
 
     @property
     def display_tone(self) -> str:

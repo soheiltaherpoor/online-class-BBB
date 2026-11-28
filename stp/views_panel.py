@@ -63,7 +63,7 @@ def dashboard(request):
     sessions = {(s.room_id, s.scheduled_start): s for s in Session.objects.select_related("completion").filter(scheduled_start__range=(day_start - timedelta(hours=1), day_end))}
     today = []
     for room in rooms:
-        for start in services.occurrence_starts(room, site.tz, day_start, day_end):
+        for start in services.scheduled_starts(room, site, day_start, day_end):
             sess = sessions.get((room.pk, start))
             if sess and sess.status == Session.Status.CANCELLED:
                 continue
@@ -74,7 +74,7 @@ def dashboard(request):
                 label, tone = sess.completion_text, sess.completion_tone or "muted"
             elif sess:
                 label = sess.get_outcome_display() if sess.status == Session.Status.ENDED else sess.get_status_display()
-                tone = "ok" if sess.outcome == "held" else "run" if sess.status == Session.Status.RUNNING else "bad" if sess.status == Session.Status.ENDED else "muted"
+                tone = sess.status_badge
             elif closes < now:
                 label, tone = _("Not started"), "bad"
             else:
@@ -159,7 +159,7 @@ def instructor_delete(request, pk):
             messages.success(request, _("Instructor deleted."))
             return redirect("instructor_list")
     return render(request, "stp/panel/confirm.html", {
-        "title": _("Delete instructor"), "message": _("Delete %(name)s? Their session history stays in the reports.") % {"name": obj.name},
+        "title": _("Delete instructor"), "message": _("Delete %(name)s? They will no longer appear in the reports.") % {"name": obj.name},
         "blocked": blocking > 0, "back": "instructor_list",
     })
 
@@ -368,7 +368,7 @@ def room_delete(request, pk):
         return redirect("room_list")
     return render(request, "stp/panel/confirm.html", {
         "title": _("Delete room"), "back": "room_list",
-        "message": _("Delete the room of %(name)s? The class link stops working. Session history stays in the reports.") % {"name": room.student_name},
+        "message": _("Delete the room of %(name)s? The class link stops working and the class disappears from the reports.") % {"name": room.student_name},
         "recordings": rec_count,
     })
 

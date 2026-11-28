@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from datetime import timezone as dt_timezone
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Max, Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
@@ -54,8 +54,61 @@ def _skipped_starts(room, lo, hi) -> set:
     )
 
 
+def _remaining(room: Room) -> int:
+    value = getattr(room, "remaining", None)
+    return value if isinstance(value, int) else remaining_sessions(room)
+
+
+def _last_ended(room: Room) -> datetime | None:
+    return Session.objects.filter(room=room, status=Session.Status.ENDED).aggregate(m=Max("scheduled_start"))["m"]
+
+
+def _tail_slot_ok(room: Room, site: SiteSettings, slot: datetime, last: datetime) -> bool:
+    """Final-sessions rule: a slot is used only in every other week (counted from the week of the last class)."""
+    def monday(dt):
+        d = dt.astimezone(site.tz).date()
+        return d - timedelta(days=d.weekday())
+
+    weeks = (monday(slot) - monday(last)).days // 7
+    step = 2 * max(1, room.interval or 1)
+    return weeks >= step and weeks % step == 0
+
+
+def _tail_enabled(room: Room, site: SiteSettings) -> bool:
+    return bool(site.biweekly_final_sessions) and room.frequency == Room.Frequency.WEEKLY
+
+
+def scheduled_starts(room: Room, site: SiteSettings, lo: datetime, hi: datetime) -> list[datetime]:
+    """Regular scheduled starts in [lo, hi]. Once only the final sessions are left (Settings), weeks alternate."""
+    starts = occurrence_starts(room, site.tz, lo, hi)
+    if not starts or not _tail_enabled(room, site) or _remaining(room) > site.biweekly_final_sessions:
+        return starts
+    last = _last_ended(room)
+    if last is None:
+        return starts
+    return [s for s in starts if s <= last or _tail_slot_ok(room, site, s, last)]
+
+
+def _project(room: Room, site: SiteSettings, after: datetime, remaining: int, limit: int) -> list[datetime]:
+    """The next regular sessions in order, following the final-sessions rule. Used for the schedule shown to people."""
+    skipped = _skipped_starts(room, after - timedelta(days=1), after + timedelta(days=1500))
+    steps = 2 * max(1, room.interval or 1)
+    pool = next_occurrences(room, site.tz, after, (remaining + 2) * steps * max(1, len(room.weekday_list)) + 4)
+    last, left, out = _last_ended(room), remaining, []
+    for s in pool:
+        if s in skipped or (last is not None and s <= last):
+            continue
+        if last is not None and left <= site.biweekly_final_sessions and not _tail_slot_ok(room, site, s, last):
+            continue
+        out.append(s)
+        last, left = s, left - 1
+        if left <= 0 or len(out) >= limit:
+            break
+    return out
+
+
 def _candidate_starts(room, site, lo, hi) -> list[datetime]:
-    starts = set(occurrence_starts(room, site.tz, lo, hi))
+    starts = set(scheduled_starts(room, site, lo, hi))
     starts |= set(
         Session.objects.filter(room=room, kind=Session.Kind.EXTRA, scheduled_start__range=(lo, hi)).exclude(
             status__in=[Session.Status.SKIPPED, Session.Status.CANCELLED]
@@ -112,6 +165,11 @@ def future_extra_starts(room: Room, now: datetime) -> set[datetime]:
 
 def upcoming_for_display(room: Room, site: SiteSettings, now: datetime, count: int = 6) -> list[datetime]:
     """Next `count` sessions. Extra sessions are always listed (however far away), regular dates fill the rest."""
+    if _tail_enabled(room, site):
+        extra = sorted(e for e in future_extra_starts(room, now) if e + timedelta(minutes=room.duration_minutes) >= now)[:count]
+        regular = _project(room, site, now - timedelta(hours=1), _remaining(room), max(0, count - len(extra)))
+        regular = [s for s in regular if s + timedelta(minutes=room.duration_minutes) >= now and s not in extra]
+        return sorted(extra + regular)
     horizon = now + timedelta(days=400)
     starts = _candidate_starts(room, site, now - timedelta(hours=1), horizon if room.frequency != "daily" else now + timedelta(days=60))
     starts = [s for s in starts if s + timedelta(minutes=room.duration_minutes) >= now]
@@ -125,6 +183,9 @@ def estimated_end(room: Room, site: SiteSettings, remaining: int, now: datetime)
     """Rough date of the last session, assuming no holidays or reschedules."""
     if remaining <= 0:
         return None
+    if _tail_enabled(room, site):
+        out = _project(room, site, now, remaining, remaining)
+        return out[-1] if len(out) == remaining else None
     pool = next_occurrences(room, site.tz, now, remaining + 2)
     skipped = _skipped_starts(room, now - timedelta(days=1), now + timedelta(days=800))
     pool = [p for p in pool if p not in skipped]
@@ -336,13 +397,13 @@ def apply_completion(session: Session, reason: CompletionReason, by: str, now: d
 
 def _auto_complete(session: Session, site: SiteSettings, now: datetime) -> bool:
     """Student never came and the instructor waited long enough: record the orange status automatically."""
-    if site.absence_wait_minutes <= 0:  # the instructor decides; nothing is recorded automatically
+    if site.auto_absence_minutes <= 0:  # automatic default switched off
         return False
     if session.completion_id or session.completion_label or session.outcome != Session.Outcome.NO_SHOW_STUDENT:
         return False
     if not session.instructor_joined_at:
         return False
-    if now < session.scheduled_start + timedelta(minutes=site.absence_wait_minutes):
+    if now < session.scheduled_start + timedelta(minutes=site.auto_absence_minutes):
         return False
     apply_completion(session, CompletionReason.builtin(CompletionReason.STUDENT_ABSENT), "system", now)
     return True
@@ -352,7 +413,7 @@ def autocomplete_pending(site: SiteSettings, now: datetime | None = None) -> int
     """Scheduler job: finish the status of absent-student classes whose waiting time has passed."""
     now = now or timezone.now()
     n = 0
-    if site.absence_wait_minutes <= 0:
+    if site.auto_absence_minutes <= 0:
         return 0
     pending = Session.objects.filter(
         status=Session.Status.ENDED, outcome=Session.Outcome.NO_SHOW_STUDENT, completion__isnull=True,
@@ -556,7 +617,7 @@ def materialize_missed(site: SiteSettings, now: datetime | None = None, lookback
     rooms = Room.objects.with_usage().filter(is_active=True, archived_at__isnull=True, remaining__gt=0).select_related("instructor")
     for room in rooms:
         lo = max(now - lookback, room.created_at)
-        for start in occurrence_starts(room, site.tz, lo, now):
+        for start in scheduled_starts(room, site, lo, now):
             _o, closes = window(start, room.duration_minutes, site.join_buffer_before, site.join_buffer_after)
             if closes >= now or start < room.created_at:
                 continue

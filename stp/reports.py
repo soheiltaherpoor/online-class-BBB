@@ -68,7 +68,8 @@ def _range(site, date_from, date_to):
 
 
 def _session_qs(site, date_from, date_to, instructor):
-    qs = Session.objects.exclude(status=Session.Status.SCHEDULED)
+    # Classes and instructors that were deleted no longer appear in any report (their history rows stay in the database).
+    qs = Session.objects.exclude(status=Session.Status.SCHEDULED).filter(room__isnull=False, instructor__isnull=False)
     start, end = _range(site, date_from, date_to)
     if start:
         qs = qs.filter(scheduled_start__gte=start)
@@ -116,9 +117,6 @@ def instructor_summary(site, date_from=None, date_to=None, instructor=None):
             s.get("instructor_absent", 0), s.get("nobody", 0), s.get("incomplete", 0), s.get("other", 0), s.get("awaiting", 0),
             round((s.get("minutes") or 0) / 60, 1),
         ])
-    for name, s in stats.items():  # instructors that were deleted but still have history
-        if name not in seen and not instructor:
-            rows.append([f"{name} ({_('deleted')})", 0, s["held"], "", "", s["skipped"], s["cancelled"], s["student_absent"], s["instructor_absent"], s["nobody"], s["incomplete"], s["other"], s["awaiting"], round((s["minutes"] or 0) / 60, 1)])
     headers = [_("Instructor"), _("Active rooms"), Tone(_("Held in period"), "green"), _("Used (all time)"), _("Remaining (active rooms)"),
                Tone(_("Absent with notice (skipped)"), "red"), Tone(_("Class cancelled"), "gray"), Tone(_("Student absent"), "orange"), _("Instructor absent"), _("Nobody joined"),
                _("Ended too early"), _("Other not held"), _("Awaiting status"), _("Hours taught")]
