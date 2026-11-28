@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import time, timedelta
 from types import SimpleNamespace
 from unittest import mock
 
@@ -836,3 +836,66 @@ class DeletedItemsNotInReportsTests(TestCase):
         self.assertEqual(len(reports.attendance(self.site)["rows"]), 1)
         self.client.force_login(self.coord)
         self.assertNotContains(self.client.get(reverse("report", args=["instructors"])), "Leaving Teacher")
+
+
+class InstructorPortalTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.site = configure_site()
+        self.ins, self.code = make_instructor("Ms Rahimi")
+        self.bbb = FakeBBB()
+        self.url = reverse("instructor_portal")
+        self.now = local(2026, 11, 21, 6, 0)
+        self.client.post(self.url, {"code": self.code})
+
+    def get(self, **params):
+        with mock.patch("stp.views_public.timezone.now", return_value=self.now), mock.patch("stp.services.timezone.now", return_value=self.now):
+            return self.client.get(self.url, params)
+
+    def test_classes_are_sorted_by_next_start_time_not_by_name(self):
+        make_room(self.ins, student_name="Zeta Late", start_time=time(10, 0))
+        make_room(self.ins, student_name="Alpha Later", start_time=time(11, 0))
+        make_room(self.ins, student_name="Mid Early", start_time=time(9, 0))
+        html = self.get().content.decode()
+        order = [html.index(n) for n in ("Mid Early", "Zeta Late", "Alpha Later")]
+        self.assertEqual(order, sorted(order))
+
+    def test_search_filters_the_list_and_ignores_arabic_letter_variants(self):
+        make_room(self.ins, student_name="Zeta Late")
+        make_room(self.ins, student_name="مریم احمدی", weekday_list=[6])
+        page = self.get(q="zeta")
+        self.assertContains(page, "Zeta Late")
+        self.assertNotContains(page, "احمدی")
+        page = self.get(q="مريم")  # Arabic yeh typed on an Arabic keyboard
+        self.assertContains(page, "احمدی")
+        self.assertNotContains(page, "Zeta Late")
+        self.assertContains(self.get(q="nobody here"), "No classes match your search.")
+        self.assertContains(self.get(), 'type="search"')
+
+    def test_deleted_class_is_not_in_the_pending_list_or_the_month_figures(self):
+        room = make_room(self.ins, student_name="Soon Deleted")
+        keep = make_room(self.ins, student_name="Still Here", weekday_list=[6])
+        for r, day in ((room, 21), (keep, 22)):
+            Session.objects.create(room=r, instructor=self.ins, instructor_name=self.ins.name, room_name=str(r), student_name=r.student_name,
+                                   scheduled_start=local(2026, 11, day, 10, 0), meeting_id=f"m{day}", status="ended", outcome="held",
+                                   actual_minutes=60, instructor_joined_at=local(2026, 11, day, 10, 0), student_joined_at=local(2026, 11, day, 10, 0))
+        self.now = local(2026, 11, 23, 12, 0)
+        page = self.get()
+        self.assertContains(page, "Soon Deleted")  # still waiting for a final status
+        self.assertEqual(page.context["month"]["held"], 2)
+        services.delete_room(room, client=self.bbb)
+        page = self.get()
+        self.assertEqual([s.student_name for s in page.context["pending"]], ["Still Here"])
+        self.assertEqual(page.context["month"]["held"], 1)
+        self.assertNotContains(page, "Soon Deleted")
+        self.assertEqual(services.autocomplete_pending(self.site, self.now), 0)
+
+    def test_archived_class_is_not_offered_for_a_final_status(self):
+        room = make_room(self.ins, student_name="Archived One")
+        Session.objects.create(room=room, instructor=self.ins, instructor_name=self.ins.name, room_name=str(room), student_name="Archived One",
+                               scheduled_start=local(2026, 11, 21, 10, 0), meeting_id="a1", status="ended", outcome="held",
+                               actual_minutes=60, instructor_joined_at=local(2026, 11, 21, 10, 0))
+        self.now = local(2026, 11, 22, 12, 0)
+        self.assertContains(self.get(), "Archived One")
+        Room.objects.filter(pk=room.pk).update(archived_at=self.now)
+        self.assertNotContains(self.get(), "Archived One")

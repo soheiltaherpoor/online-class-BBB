@@ -1727,3 +1727,10 @@ msgstr "اگر مدرس بدون انتخاب وضعیت نهایی کلاس ر�
 
 msgid "Record a student absence automatically after (minutes)"
 msgstr "ثبت خودکار غیبت دانشجو پس از (دقیقه)"
+
+# --- instructor portal search ---
+msgid "Search by student name"
+msgstr "جستجوی نام دانشجو"
+
+msgid "No classes match your search."
+msgstr "کلاسی با این جستجو پیدا نشد."

@@ -88,6 +88,12 @@ def _authenticate_instructor(request, code: str) -> Instructor | None:
 
 
 # --------------------------------------------------------------------------- class page
+def _norm(text: str) -> str:
+    """Lower-case and unify Arabic/Persian letter variants so searching for a name works with either keyboard."""
+    text = (text or "").casefold().replace("ي", "ی").replace("ك", "ک").replace("\u200c", "").replace("ـ", "")
+    return " ".join(text.split())
+
+
 def _complete_class(request, room, site, now) -> str:
     """The instructor ends the class / records its final status. Returns an error text, or "" on success."""
     sid, rid = request.POST.get("session", ""), request.POST.get("reason", "")
@@ -237,19 +243,27 @@ def instructor_portal(request):
         request.session.pop("instructor_id", None)
         return redirect("instructor_portal")
     site, now = request.site, timezone.now()
+    q = (request.GET.get("q") or "").strip()[:60]
+    needle = _norm(q)
     rows = []
     for room in Room.objects.with_usage().filter(instructor=instructor, is_active=True, archived_at__isnull=True):
         if room.remaining <= 0:
             continue
+        search = _norm(f"{room.student_name} {room.description}")
+        if needle and needle not in search:
+            continue
         nxt = services.next_opening(room, now, site)
-        rows.append({"room": room, "next": nxt, "url": f"{site.base_url}{room.link_path()}"})
-    rows.sort(key=lambda r: (r["next"] is None, r["next"]))
+        rows.append({"room": room, "next": nxt, "search": search})
+    # soonest class first; classes without an upcoming date last; same time -> by name
+    rows.sort(key=lambda r: (r["next"] is None, r["next"] or now, _norm(r["room"].student_name)))
     lo, hi = reports.current_month_range(site, now)
-    held = list(Session.objects.filter(instructor=instructor, outcome=Session.Outcome.HELD, scheduled_start__gte=lo, scheduled_start__lt=hi))
+    held = list(Session.objects.filter(
+        instructor=instructor, room__isnull=False, outcome=Session.Outcome.HELD, scheduled_start__gte=lo, scheduled_start__lt=hi,
+    ))  # classes that were deleted are not counted
     month = {"held": len(held), "hours": round(sum(reports.paid_minutes(s) for s in held) / 60, 2)}
     return render(request, "stp/public/instructor_portal.html", {
         "instructor": instructor, "rows": rows, "pending": list(services.pending_completion(instructor=instructor, now=now)),
-        "month": month,
+        "month": month, "q": q,
     })
 
 

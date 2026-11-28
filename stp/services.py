@@ -417,7 +417,7 @@ def autocomplete_pending(site: SiteSettings, now: datetime | None = None) -> int
         return 0
     pending = Session.objects.filter(
         status=Session.Status.ENDED, outcome=Session.Outcome.NO_SHOW_STUDENT, completion__isnull=True,
-        completion_label="", instructor_joined_at__isnull=False,
+        completion_label="", instructor_joined_at__isnull=False, room__isnull=False,
     )
     for session in pending:
         n += _auto_complete(session, site, now)
@@ -429,6 +429,7 @@ def pending_completion(room: Room | None = None, instructor: Instructor | None =
     now = now or timezone.now()
     qs = Session.objects.filter(
         status=Session.Status.ENDED, completion__isnull=True, completion_label="", instructor_joined_at__isnull=False,
+        room__isnull=False, room__archived_at__isnull=True,  # classes that were deleted or archived are not shown
         outcome__in=[Session.Outcome.HELD, Session.Outcome.INCOMPLETE, Session.Outcome.NO_SHOW_STUDENT],
         scheduled_start__gte=now - timedelta(days=days),
     ).select_related("room")

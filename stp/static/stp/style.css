@@ -122,3 +122,5 @@ progress{width:100%;height:10px;accent-color:var(--primary)}
 
 .codebox{font:600 .95rem ui-monospace,Consolas,monospace;letter-spacing:.06em;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:.2rem .5rem;user-select:all;white-space:nowrap}
 .codecell{white-space:nowrap}
+[hidden]{display:none!important}
+input[type=search]{max-width:420px}

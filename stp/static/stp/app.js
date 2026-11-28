@@ -290,6 +290,29 @@
     });
   });
 
+  /* --- live filter for a list of rows (instructor portal search box) --- */
+  function normText(t) {
+    return (t || '').toLowerCase().replace(/\u064A/g, '\u06CC').replace(/\u0643/g, '\u06A9').replace(/\u200c/g, '').replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
+  }
+  document.querySelectorAll('input[data-filter-rows]').forEach(function (input) {
+    var table = document.querySelector(input.getAttribute('data-filter-rows'));
+    if (!table) return;
+    var none = document.getElementById('class-nomatch');
+    var rows = [].slice.call(table.querySelectorAll('tr[data-search]'));
+    function apply() {
+      var needle = normText(input.value), shown = 0;
+      rows.forEach(function (tr) {
+        var ok = !needle || (tr.getAttribute('data-search') || '').indexOf(needle) !== -1;
+        tr.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (none) none.hidden = shown !== 0;
+    }
+    input.addEventListener('input', apply);
+    input.form && input.form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
+    apply();
+  });
+
   /* --- password show/hide on the sign-in page --- */
   document.querySelectorAll('[data-toggle-password]').forEach(function (b) {
     b.addEventListener('click', function () {
