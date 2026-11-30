@@ -1,22 +1,22 @@
 {% extends "stp/panel/base.html" %}{% load i18n stp_tags %}
 {% block title %}{% trans "Instructors" %} · {{ site.title }}{% endblock %}
 {% block content %}
-<div class="row"><h1>{% trans "Instructors" %}</h1><span class="spacer"></span><a class="btn" href="{% url 'instructor_new' %}">+ {% trans "New instructor" %}</a></div>
+<div class="row"><h1>{% trans "Instructors" %}</h1><span class="spacer"></span>{% if not is_viewer %}<a class="btn" href="{% url 'instructor_new' %}">+ {% trans "New instructor" %}</a>{% endif %}</div>
 <form class="filters" method="get"><input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search' %}"><button class="ghost" type="submit">{% trans "Search" %}</button></form>
-{% if missing_codes %}<form method="post" action="{% url 'instructor_codes_generate' %}" class="card row" data-confirm="{% trans 'Create new access codes for every instructor without a visible code? Their current codes stop working immediately, so you must give them the new ones.' %}">{% csrf_token %}<span>{% blocktrans %}{{ missing_codes }} instructor(s) have no visible access code yet (their codes were created before codes could be shown).{% endblocktrans %}</span><span class="spacer"></span><button type="submit">{% trans "Create visible codes" %}</button></form>{% endif %}
+{% if missing_codes and not is_viewer %}<form method="post" action="{% url 'instructor_codes_generate' %}" class="card row" data-confirm="{% trans 'Create new access codes for every instructor without a visible code? Their current codes stop working immediately, so you must give them the new ones.' %}">{% csrf_token %}<span>{% blocktrans %}{{ missing_codes }} instructor(s) have no visible access code yet (their codes were created before codes could be shown).{% endblocktrans %}</span><span class="spacer"></span><button type="submit">{% trans "Create visible codes" %}</button></form>{% endif %}
 <div class="card tw"><table>
   <tr><th>{% trans "Name" %}</th><th>{% trans "Mobile number" %}</th><th>{% trans "Access code" %}</th><th>{% trans "Rooms" %}</th><th>{% trans "Status" %}</th><th></th></tr>
   {% for i in instructors %}
   <tr>
     <td>{{ i.name }}</td><td class="ltr">{{ i.mobile }}</td>
-    <td class="codecell">{% if i.code_plain %}<code class="codebox ltr" id="code-{{ i.pk }}">{{ i.code_plain }}</code> <button type="button" class="sm ghost" data-copy="#code-{{ i.pk }}">{% trans "Copy" %}</button>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="codecell">{% if is_viewer %}<span class="muted">—</span>{% elif i.code_plain %}<code class="codebox ltr" id="code-{{ i.pk }}">{{ i.code_plain }}</code> <button type="button" class="sm ghost" data-copy="#code-{{ i.pk }}">{% trans "Copy" %}</button>{% else %}<span class="muted">—</span>{% endif %}</td>
     <td><a href="{% url 'room_list' %}?instructor={{ i.pk }}">{% num i.room_count %}</a></td>
     <td><span class="badge {% if i.is_active %}ok{% else %}bad{% endif %}">{% if i.is_active %}{% trans "Active" %}{% else %}{% trans "Disabled" %}{% endif %}</span></td>
-    <td class="row">
+    <td class="row">{% if not is_viewer %}
       <a class="btn sm ghost" href="{% url 'room_new' %}?instructor={{ i.pk }}">+ {% trans "Class" %}</a>
       <a class="btn sm ghost" href="{% url 'instructor_edit' i.pk %}">{% trans "Edit" %}</a>
       <form method="post" action="{% url 'instructor_code' i.pk %}" data-confirm="{% trans 'Create a new access code? The old code stops working immediately.' %}">{% csrf_token %}<button class="sm ghost" type="submit">{% trans "New code" %}</button></form>
-      <a class="btn sm ghost" href="{% url 'instructor_delete' i.pk %}">{% trans "Delete" %}</a>
+      <a class="btn sm ghost" href="{% url 'instructor_delete' i.pk %}">{% trans "Delete" %}</a>{% endif %}
     </td>
   </tr>
   {% empty %}<tr><td colspan="6" class="muted">{% trans "No instructors yet." %}</td></tr>{% endfor %}

@@ -4,8 +4,8 @@
 <div class="row"><h1>{{ room.student_name }}</h1>
   <span class="badge {% if state == 'active' %}ok{% elif state == 'exhausted' or state == 'disabled' %}bad{% endif %}">{% if state == 'active' %}{% trans "Active" %}{% elif state == 'exhausted' %}{% trans "Sessions used up" %}{% elif state == 'disabled' %}{% trans "Disabled" %}{% else %}{% trans "Archived" %}{% endif %}</span>
   <span class="spacer"></span>
-  <a class="btn ghost" href="{% url 'room_edit' room.pk %}">{% trans "Edit" %}</a>
-  <a class="btn ghost" href="{% url 'room_delete' room.pk %}">{% trans "Delete" %}</a>
+{% if not is_viewer %}  <a class="btn ghost" href="{% url 'room_edit' room.pk %}">{% trans "Edit" %}</a>
+  <a class="btn ghost" href="{% url 'room_delete' room.pk %}">{% trans "Delete" %}</a>{% endif %}
 </div>
 
 <div class="grid g2">
@@ -13,18 +13,18 @@
   <h2>{% trans "Class link" %}</h2>
   <div class="linkbox"><input type="text" readonly id="room-link" value="{{ link }}"><button type="button" data-copy="#room-link">{% trans "Copy" %}</button></div>
   <p class="help">{% trans "This link never changes. Students use it without signing in; instructors enter their access code on the page." %}</p>
-  <form method="post" action="{% url 'room_action' room.pk %}" data-confirm="{% trans 'Create a new link? The old link stops working.' %}">{% csrf_token %}<input type="hidden" name="action" value="regenerate_link"><button class="ghost sm" type="submit">{% trans "Create a new link" %}</button></form>
+{% if not is_viewer %}  <form method="post" action="{% url 'room_action' room.pk %}" data-confirm="{% trans 'Create a new link? The old link stops working.' %}">{% csrf_token %}<input type="hidden" name="action" value="regenerate_link"><button class="ghost sm" type="submit">{% trans "Create a new link" %}</button></form>{% endif %}
   <h2 class="mt">{% trans "Student progress link" %}</h2>
   {% if progress_link %}
   <div class="linkbox"><input type="text" readonly id="progress-link" value="{{ progress_link }}"><button type="button" data-copy="#progress-link">{% trans "Copy" %}</button></div>
   <p class="help">{% trans "Anyone with this link can see the course progress and class history (no phone number, no recordings)." %}</p>
-  <div class="row">
+{% if not is_viewer %}  <div class="row">
     <form method="post" action="{% url 'room_action' room.pk %}" data-confirm="{% trans 'Create a new progress link? The old one stops working.' %}">{% csrf_token %}<input type="hidden" name="action" value="progress_link"><input type="hidden" name="mode" value="on"><button class="ghost sm" type="submit">{% trans "Create a new link" %}</button></form>
     <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="progress_link"><input type="hidden" name="mode" value="off"><button class="ghost sm" type="submit">{% trans "Switch off" %}</button></form>
-  </div>
+  </div>{% endif %}
   {% else %}
   <p class="help">{% trans "Create a read-only page where the student can follow their progress." %}</p>
-  <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="progress_link"><input type="hidden" name="mode" value="on"><button class="ghost sm" type="submit">{% trans "Create progress link" %}</button></form>
+{% if not is_viewer %}  <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="progress_link"><input type="hidden" name="mode" value="on"><button class="ghost sm" type="submit">{% trans "Create progress link" %}</button></form>{% endif %}
   {% endif %}
 </div>
 <div class="card">
@@ -45,13 +45,13 @@
 
 <div class="card">
   <div class="row">
-    <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="toggle"><button class="ghost" type="submit">{% if room.is_active %}{% trans "Disable class" %}{% else %}{% trans "Enable class" %}{% endif %}</button></form>
-    <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="archive"><button class="ghost" type="submit">{% if room.archived_at %}{% trans "Restore from archive" %}{% else %}{% trans "Archive" %}{% endif %}</button></form>
+{% if not is_viewer %}    <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="toggle"><button class="ghost" type="submit">{% if room.is_active %}{% trans "Disable class" %}{% else %}{% trans "Enable class" %}{% endif %}</button></form>
+    <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="archive"><button class="ghost" type="submit">{% if room.archived_at %}{% trans "Restore from archive" %}{% else %}{% trans "Archive" %}{% endif %}</button></form>{% endif %}
     {% if not running %}
     <form method="post" action="{% url 'room_action' room.pk %}" data-confirm="{% trans 'Start this class now? The class link opens for the student and the instructor, and you will join the room as a moderator.' %}">{% csrf_token %}<input type="hidden" name="action" value="start_now"><button class="success" type="submit">▶ {% trans "Start class now" %}</button></form>
     {% else %}
-    <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="observe"><button type="submit">{% trans "Join as observer" %}</button></form>
-    <form method="post" action="{% url 'room_action' room.pk %}" data-confirm="{% trans 'End the running class now?' %}">{% csrf_token %}<input type="hidden" name="action" value="end_now"><button class="danger" type="submit">{% trans "End class now" %}</button></form>
+{% if not is_viewer %}    <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="observe"><button type="submit">{% trans "Join as observer" %}</button></form>
+    <form method="post" action="{% url 'room_action' room.pk %}" data-confirm="{% trans 'End the running class now?' %}">{% csrf_token %}<input type="hidden" name="action" value="end_now"><button class="danger" type="submit">{% trans "End class now" %}</button></form>{% endif %}
     {% endif %}
   </div>
 </div>
@@ -61,13 +61,13 @@
   <h2>{% trans "Upcoming sessions" %}</h2>
   {% for s in upcoming %}
   <div class="row"><span>{% dt s %}{% if s in extra_starts %} <span class="badge">{% trans "extra" %}</span>{% endif %}</span><span class="spacer"></span>
-    <form method="post" action="{% url 'room_action' room.pk %}" class="row" data-confirm="{% trans 'The student gave notice and the class cannot be moved? The session will be skipped, shown in red, and will not use up the quota.' %}">{% csrf_token %}<input type="hidden" name="action" value="skip"><input type="hidden" name="start" value="{{ s.isoformat }}">
+{% if not is_viewer %}    <form method="post" action="{% url 'room_action' room.pk %}" class="row" data-confirm="{% trans 'The student gave notice and the class cannot be moved? The session will be skipped, shown in red, and will not use up the quota.' %}">{% csrf_token %}<input type="hidden" name="action" value="skip"><input type="hidden" name="start" value="{{ s.isoformat }}">
       {% if skip_reasons|length > 1 %}<select name="reason">{% for r in skip_reasons %}<option value="{{ r.pk }}">{{ r.label }}</option>{% endfor %}</select>{% elif skip_reasons %}<input type="hidden" name="reason" value="{{ skip_reasons.0.pk }}">{% endif %}
       <button class="ghost sm" type="submit">{% trans "Absent with notice (skip)" %}</button></form>
     <form method="post" action="{% url 'room_action' room.pk %}" class="row" data-confirm="{% trans 'Cancel this class? It will be shown in gray and will not use up the quota.' %}">{% csrf_token %}<input type="hidden" name="action" value="cancel"><input type="hidden" name="start" value="{{ s.isoformat }}">
-      <button class="ghost sm" type="submit">{% trans "Cancel class" %}</button></form></div>
+      <button class="ghost sm" type="submit">{% trans "Cancel class" %}</button></form></div>{% endif %}
   {% empty %}<p class="muted">—</p>{% endfor %}
-  <h2 class="mt">{% trans "Add an extra session" %}</h2>
+{% if not is_viewer %}  <h2 class="mt">{% trans "Add an extra session" %}</h2>
   <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="extra">
     <div class="row fields">
       {% include "stp/panel/_field.html" with f=extra_form.date %}
@@ -75,15 +75,15 @@
       <div class="field"><button type="submit">{% trans "Add" %}</button></div>
     </div>
     <p class="help">{% trans "Use this for make-up classes or to move a skipped class to another time." %}</p>
-  </form>
+  </form>{% endif %}
 </div>
 <div class="card">
   <h2>{% trans "Correct the session count" %}</h2>
-  <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="adjust">
+{% if not is_viewer %}  <form method="post" action="{% url 'room_action' room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="adjust">
     {% include "stp/panel/_field.html" with f=adjust_form.delta %}
     {% include "stp/panel/_field.html" with f=adjust_form.reason %}
     <button type="submit">{% trans "Save adjustment" %}</button>
-  </form>
+  </form>{% endif %}
   {% if adjustments %}<table class="mt">{% for a in adjustments %}<tr><td>{% dt a.created_at %}</td><td>{% if a.delta > 0 %}+{% endif %}{% num a.delta %}</td><td>{{ a.reason }}</td><td class="muted">{{ a.user.username }}</td></tr>{% endfor %}</table>{% endif %}
 </div>
 </div>
@@ -100,12 +100,12 @@
         {% if s.awaiting_completion %}<span class="badge gray">{% trans "awaiting status" %}</span>{% endif %}{% endif %}
         {% if s.completion_by %}<div class="help">{{ s.completion_by }}{% if s.completion_note %} · {{ s.completion_note }}{% endif %}</div>{% endif %}
         {% if s.status == 'ended' or s.status == 'skipped' %}
-        <details class="mt"><summary class="help">{% trans "Change status" %}</summary>
+{% if not is_viewer %}        <details class="mt"><summary class="help">{% trans "Change status" %}</summary>
           <form method="post" action="{% url 'room_action' room.pk %}" class="row">{% csrf_token %}<input type="hidden" name="action" value="set_completion"><input type="hidden" name="session" value="{{ s.pk }}">
             <select name="reason">{% for r in reasons %}<option value="{{ r.pk }}" {% if s.completion_id == r.pk %}selected{% endif %}>{{ r.label }}</option>{% endfor %}</select>
             <input type="text" name="note" maxlength="200" value="{{ s.completion_note }}" placeholder="{% trans 'Note (optional)' %}">
             <button class="sm" type="submit">{% trans "Save" %}</button></form>
-        </details>
+        </details>{% endif %}
         {% endif %}
       </td>
       <td>{% time_ s.instructor_joined_at %}</td><td>{% time_ s.student_joined_at %}</td><td>{% if s.actual_minutes is not None %}{% num s.actual_minutes %}{% endif %}</td></tr>

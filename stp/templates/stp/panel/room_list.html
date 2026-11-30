@@ -1,7 +1,7 @@
 {% extends "stp/panel/base.html" %}{% load i18n stp_tags %}
 {% block title %}{% trans "Classes" %} · {{ site.title }}{% endblock %}
 {% block content %}
-<div class="row"><h1>{% trans "Classes" %}</h1><span class="spacer"></span><a class="btn" href="{% url 'room_new' %}">+ {% trans "New class room" %}</a></div>
+<div class="row"><h1>{% trans "Classes" %}</h1><span class="spacer"></span>{% if not is_viewer %}<a class="btn" href="{% url 'room_new' %}">+ {% trans "New class room" %}</a>{% endif %}</div>
 <form class="filters" method="get">
   <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search name, mobile, description' %}">
   <select name="instructor"><option value="">{% trans "All instructors" %}</option>{% for i in instructors %}<option value="{{ i.pk }}" {% if sel_instructor == i.pk|stringformat:"s" %}selected{% endif %}>{{ i.name }}</option>{% endfor %}</select>

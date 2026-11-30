@@ -1734,3 +1734,9 @@ msgstr "جستجوی نام دانشجو"
 
 msgid "No classes match your search."
 msgstr "کلاسی با این جستجو پیدا نشد."
+
+msgid "Viewer (read-only)"
+msgstr "بیننده (فقط خواندنی)"
+
+msgid "Your account is read-only."
+msgstr "حساب شما فقط‌خواندنی است."

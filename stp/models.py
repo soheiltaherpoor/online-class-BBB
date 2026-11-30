@@ -40,12 +40,18 @@ class User(AbstractUser):
     class Role(models.TextChoices):
         ADMIN = "admin", _("Administrator")
         COORDINATOR = "coordinator", _("Coordinator")
+        VIEWER = "viewer", _("Viewer (read-only)")
 
     role = models.CharField(_("Role"), max_length=20, choices=Role.choices, default=Role.COORDINATOR)
 
     @property
     def is_admin_role(self) -> bool:
         return self.is_superuser or self.role == self.Role.ADMIN
+
+    @property
+    def is_viewer(self) -> bool:
+        """Read-only staff: sees what a coordinator sees, may only start a class by hand."""
+        return self.role == self.Role.VIEWER and not self.is_superuser
 
     def display_name(self) -> str:
         return self.get_full_name() or self.username

@@ -33,6 +33,19 @@ def staff_required(view):
     return wrapper
 
 
+def write_required(view):
+    """Staff who may change things: administrators and coordinators. Viewers are read-only."""
+
+    @wraps(view)
+    @staff_required
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_viewer:
+            return HttpResponseForbidden(_("Your account is read-only."))
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
 def admin_required(view):
     @wraps(view)
     @staff_required
@@ -105,7 +118,7 @@ def instructor_list(request):
     return render(request, "stp/panel/instructor_list.html", {"instructors": qs, "q": q, "missing_codes": Instructor.objects.filter(code_enc="").count()})
 
 
-@staff_required
+@write_required
 def instructor_edit(request, pk=None):
     instance = get_object_or_404(Instructor, pk=pk) if pk else None
     form = InstructorForm(request.POST or None, instance=instance)
@@ -122,7 +135,7 @@ def instructor_edit(request, pk=None):
 
 
 @require_POST
-@staff_required
+@write_required
 def instructor_regenerate(request, pk):
     obj = get_object_or_404(Instructor, pk=pk)
     code = obj.regenerate_code()
@@ -132,7 +145,7 @@ def instructor_regenerate(request, pk):
 
 
 @require_POST
-@staff_required
+@write_required
 def instructor_codes_generate(request):
     """Give every instructor that has no viewable code a new one (their old code stops working)."""
     n = 0
@@ -145,7 +158,7 @@ def instructor_codes_generate(request):
     return redirect("instructor_list")
 
 
-@staff_required
+@write_required
 def instructor_delete(request, pk):
     obj = get_object_or_404(Instructor, pk=pk)
     blocking = obj.rooms.count()
@@ -197,7 +210,7 @@ def room_list(request):
     })
 
 
-@staff_required
+@write_required
 def room_edit(request, pk=None):
     site = request.site
     instance = get_object_or_404(Room, pk=pk) if pk else None
@@ -236,6 +249,8 @@ def room_detail(request, pk):
 @require_POST
 @staff_required
 def room_action(request, pk):
+    if request.user.is_viewer and request.POST.get("action") != "start_now":
+        return HttpResponseForbidden(_("Your account is read-only."))
     site, now = request.site, timezone.now()
     room = get_object_or_404(Room, pk=pk)
     action = request.POST.get("action")
@@ -348,7 +363,7 @@ def room_action(request, pk):
     return back
 
 
-@staff_required
+@write_required
 def room_delete(request, pk):
     room = get_object_or_404(Room, pk=pk)
     rec_count = room.recordings.count()
@@ -402,6 +417,8 @@ def recording_list(request):
 def recording_action(request, pk, action):
     site = request.site
     rec = get_object_or_404(Recording, pk=pk)
+    if request.user.is_viewer and action != "open":
+        return HttpResponseForbidden(_("Your account is read-only."))
     if action == "open":
         if not rec.playback_url:
             raise Http404()

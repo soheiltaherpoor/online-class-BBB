@@ -21,9 +21,9 @@
         {% else %}<span class="badge">{% trans "Private" %}</span>{% endif %}</td>
     <td class="row">
       <form method="post" action="{% url 'recording_action' rec.pk 'open' %}" target="_blank">{% csrf_token %}<button class="sm" type="submit">{% trans "Open" %}</button></form>
-      <form method="post" action="{% url 'recording_action' rec.pk 'publish' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sm ghost" type="submit">{% if rec.share_url %}{% trans "Renew link" %}{% else %}{% trans "Turn public link on" %}{% endif %}</button></form>
+{% if not is_viewer %}      <form method="post" action="{% url 'recording_action' rec.pk 'publish' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sm ghost" type="submit">{% if rec.share_url %}{% trans "Renew link" %}{% else %}{% trans "Turn public link on" %}{% endif %}</button></form>
       {% if rec.published %}<form method="post" action="{% url 'recording_action' rec.pk 'unpublish' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sm ghost" type="submit">{% trans "Turn off" %}</button></form>{% endif %}
-      <form method="post" action="{% url 'recording_action' rec.pk 'delete' %}" data-confirm="{% trans 'Delete this recording permanently?' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sm danger" type="submit">{% trans "Delete" %}</button></form>
+      <form method="post" action="{% url 'recording_action' rec.pk 'delete' %}" data-confirm="{% trans 'Delete this recording permanently?' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sm danger" type="submit">{% trans "Delete" %}</button></form>{% endif %}
     </td>
   </tr>
   {% empty %}<tr><td colspan="7" class="muted">{% trans "No recordings yet. They appear here once BBB has processed them." %}</td></tr>{% endfor %}

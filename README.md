@@ -10,6 +10,7 @@ Built for a language institute; English and Persian (RTL, optional Jalali calend
 |---|---|---|
 | **Admin** | yes | BBB URL/secret, branding, users, access window, retention, audit log, everything a coordinator can do |
 | **Coordinator** | yes | Instructors, class rooms, recordings (publish/unpublish/delete), reports |
+| **Viewer** | yes | Read-only: sees the same pages as a coordinator (dashboard, classes, instructors, recordings, reports) but cannot change anything. The only action allowed is **Start class now**; recordings can be opened but not published or deleted. Instructor access codes are hidden. Enforced on the server (403), not just by hiding buttons |
 | **Instructor** | no | Personal random access code (`XXXX-XXXX-XXXX-XXXX`). Opening a class link and entering the code joins as **moderator**. Code also opens the instructor portal listing their classes. |
 | **Student** | no | Opens the class's static link and joins as **viewer** |
 

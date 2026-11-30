@@ -8,4 +8,9 @@ def site(request):
             and request.user.is_authenticated
             and request.user.is_admin_role
         ),
+        "is_viewer": bool(
+            getattr(request, "user", None)
+            and request.user.is_authenticated
+            and request.user.is_viewer
+        ),
     }
